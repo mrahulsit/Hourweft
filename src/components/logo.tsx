@@ -3,9 +3,11 @@ import { cn } from "@/lib/utils";
 
 export function Logo({
   size = 40,
+  white = false,
   className,
 }: {
   size?: number;
+  white?: boolean;
   className?: string;
 }) {
   return (
@@ -14,7 +16,11 @@ export function Logo({
       alt="WorkLog"
       width={size}
       height={size}
-      className={cn("shrink-0 object-contain", className)}
+      className={cn(
+        "shrink-0 object-contain",
+        white && "brightness-0 invert",
+        className
+      )}
       priority
     />
   );

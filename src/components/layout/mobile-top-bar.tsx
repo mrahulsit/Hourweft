@@ -1,11 +1,14 @@
 "use client";
 
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useAuth } from "@/components/auth/auth-provider";
 
 export function MobileTopBar() {
   const pathname = usePathname();
+  const { user } = useAuth();
   if (pathname === "/login") return null;
 
   return (
@@ -16,7 +19,16 @@ export function MobileTopBar() {
           WorkLog
         </span>
       </div>
-      <ThemeToggle />
+      <div className="flex items-center gap-2">
+        <div className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-[11px] font-bold text-white">
+          {user?.image ? (
+            <Image src={user.image} alt="Profile" fill unoptimized className="object-cover" />
+          ) : (
+            (user?.name?.[0] || user?.email?.[0] || "W").toUpperCase()
+          )}
+        </div>
+        <ThemeToggle />
+      </div>
     </header>
   );
 }

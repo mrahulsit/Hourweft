@@ -79,6 +79,38 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ email, password }),
       }),
+    register: (data: {
+      email: string;
+      password: string;
+      name?: string;
+      image?: string;
+      securityQuestion: string;
+      securityAnswer: string;
+    }) =>
+      request<{ token: string; user: AuthUser }>("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    forgotPassword: (email: string) =>
+      request<{ question: string }>("/api/auth/forgot-password", {
+        method: "POST",
+        body: JSON.stringify({ email }),
+      }),
+    verifySecurityAnswer: (email: string, answer: string) =>
+      request<{ resetToken: string }>("/api/auth/forgot-password/verify", {
+        method: "POST",
+        body: JSON.stringify({ email, answer }),
+      }),
+    resetPassword: (email: string, resetToken: string, password: string) =>
+      request<{ success: boolean }>("/api/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ email, resetToken, password }),
+      }),
+    updateAvatar: (image: string | null) =>
+      request<{ success: boolean; image: string | null }>("/api/auth/avatar", {
+        method: "PUT",
+        body: JSON.stringify({ image }),
+      }),
     me: () => request<{ user: AuthUser }>("/api/auth/me"),
   },
   entries: {

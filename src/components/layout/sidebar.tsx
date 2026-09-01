@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { Clock, CalendarDays, LayoutDashboard, Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { clearToken } from "@/lib/api";
+import { useAuth } from "@/components/auth/auth-provider";
 import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
@@ -18,6 +20,7 @@ const NAV_ITEMS = [
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { user } = useAuth();
 
   const handleLogout = () => {
     clearToken();
@@ -65,6 +68,27 @@ export function Sidebar() {
       </nav>
 
       <div className="border-t border-slate-200/80 p-3 dark:border-slate-800">
+        <div className="mb-2 flex items-center gap-3 rounded-xl px-2 py-1.5">
+          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-xs font-bold text-white">
+            {user?.image ? (
+              <Image
+                src={user.image}
+                alt="Profile"
+                fill
+                unoptimized
+                className="object-cover"
+              />
+            ) : (
+              (user?.name?.[0] || user?.email?.[0] || "W").toUpperCase()
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+              {user?.name || user?.email}
+            </p>
+            <p className="truncate text-xs text-slate-400 dark:text-slate-500">{user?.email}</p>
+          </div>
+        </div>
         <div className="mb-1 flex items-center justify-between px-2">
           <button
             onClick={handleLogout}
