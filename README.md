@@ -20,10 +20,8 @@ See `.env.example`. All variables are required for full functionality:
 
 - `DATABASE_URL` — Neon PostgreSQL connection string
 - `JWT_SECRET` — secret for signing auth tokens
-- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` — Google OAuth app
-- `GOOGLE_CALLBACK_URL` — public callback URL (e.g. `http://localhost:5000/api/auth/google/callback`)
-- `ALLOWED_EMAIL` — the single Google account allowed in
-- `FRONTEND_URL` — frontend origin for post-login redirect
+- `APP_EMAIL` — the single email allowed to sign in
+- `APP_PASSWORD` — the single password allowed to sign in
 - `PORT` — server port (default `5000`)
 - `CORS_ORIGIN` — comma-separated allowed origins
 
@@ -32,8 +30,7 @@ See `.env.example`. All variables are required for full functionality:
 | Method | Route | Description |
 | --- | --- | --- |
 | GET | `/api/health` | Health check |
-| GET | `/api/auth/google` | Start Google OAuth |
-| GET | `/api/auth/google/callback` | OAuth callback (issues JWT) |
+| POST | `/api/auth/login` | Sign in (email + password → JWT) |
 | GET | `/api/auth/me` | Current user |
 | GET | `/api/entries?month=&year=` | Monthly entries |
 | GET | `/api/entries/today` | Today's entries |
