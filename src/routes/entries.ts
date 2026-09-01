@@ -1,7 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { authenticate } from '../middleware/auth';
-import { prisma } from '../lib/prisma';
-import { parseMonth, getMonthStart, getMonthEnd, formatDateKey } from '../lib/utils';
+import { prisma, getUserTimezone } from '../lib/prisma';
+import { parseMonth, getMonthStart, getMonthEnd, formatDateKey, todayKeyInTimezone } from '../lib/utils';
 import type { CreateWorkEntryInput, UpdateWorkEntryInput } from '../types';
 
 const router = Router();
@@ -14,6 +14,11 @@ function isValidDate(s: string): boolean {
   return !isNaN(d.getTime());
 }
 
+function isValidTime(t: string | null | undefined): boolean {
+  if (t === null || t === undefined || t === '') return true;
+  return /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+}
+
 function decodeEntry(row: {
   id: string;
   workDate: Date;
@@ -21,6 +26,8 @@ function decodeEntry(row: {
   category: string;
   description: string;
   hours: { toString(): string };
+  startTime: string | null;
+  endTime: string | null;
   remarks: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -32,6 +39,8 @@ function decodeEntry(row: {
     category: row.category,
     description: row.description,
     hours: Number(row.hours),
+    startTime: row.startTime,
+    endTime: row.endTime,
     remarks: row.remarks,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
@@ -41,7 +50,8 @@ function decodeEntry(row: {
 router.get('/', async (req: Request, res: Response) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
   try {
-    const { month, year } = parseMonth(req.query.month as string, req.query.year as string);
+    const timezone = await getUserTimezone(req.user.id);
+    const { month, year } = parseMonth(req.query.month as string, req.query.year as string, timezone);
     const entries = await prisma.workEntry.findMany({
       where: {
         userId: req.user.id,
@@ -68,7 +78,8 @@ router.get('/', async (req: Request, res: Response) => {
 router.get('/today', async (req: Request, res: Response) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
   try {
-    const today = formatDateKey(new Date());
+    const timezone = await getUserTimezone(req.user.id);
+    const today = todayKeyInTimezone(timezone);
     const start = new Date(`${today}T00:00:00Z`);
     const end = new Date(`${today}T23:59:59.999Z`);
     const entries = await prisma.workEntry.findMany({
@@ -103,6 +114,12 @@ router.post('/', async (req: Request, res: Response) => {
     if (typeof body.hours !== 'number' || isNaN(body.hours) || body.hours <= 0 || body.hours > 24) {
       return res.status(400).json({ error: 'Hours must be greater than 0 and at most 24' });
     }
+    if (!isValidTime(body.startTime) || !isValidTime(body.endTime)) {
+      return res.status(400).json({ error: 'Times must use HH:mm (24-hour) format' });
+    }
+    if (body.startTime && body.endTime && body.startTime === body.endTime) {
+      return res.status(400).json({ error: 'Start and end time must be different' });
+    }
     const entry = await prisma.workEntry.create({
       data: {
         userId: req.user.id,
@@ -111,6 +128,8 @@ router.post('/', async (req: Request, res: Response) => {
         category: body.category?.trim() || 'Development',
         description: body.description.trim(),
         hours: body.hours,
+        startTime: body.startTime?.trim() || null,
+        endTime: body.endTime?.trim() || null,
         remarks: body.remarks?.trim() || null,
       },
     });
@@ -149,6 +168,12 @@ router.put('/:id', async (req: Request, res: Response) => {
     ) {
       return res.status(400).json({ error: 'Hours must be greater than 0 and at most 24' });
     }
+    if (
+      (body.startTime !== undefined || body.endTime !== undefined) &&
+      (!isValidTime(body.startTime) || !isValidTime(body.endTime))
+    ) {
+      return res.status(400).json({ error: 'Times must use HH:mm (24-hour) format' });
+    }
 
     const entry = await prisma.workEntry.update({
       where: { id },
@@ -160,6 +185,8 @@ router.put('/:id', async (req: Request, res: Response) => {
         ...(body.category !== undefined ? { category: body.category.trim() } : {}),
         ...(body.description !== undefined ? { description: body.description.trim() } : {}),
         ...(body.hours !== undefined ? { hours: body.hours } : {}),
+        ...(body.startTime !== undefined ? { startTime: body.startTime?.trim() || null } : {}),
+        ...(body.endTime !== undefined ? { endTime: body.endTime?.trim() || null } : {}),
         ...(body.remarks !== undefined ? { remarks: body.remarks?.trim() || null } : {}),
       },
     });
@@ -200,6 +227,8 @@ router.post('/:id/duplicate', async (req: Request, res: Response) => {
         category: existing.category,
         description: existing.description,
         hours: existing.hours,
+        startTime: existing.startTime,
+        endTime: existing.endTime,
         remarks: existing.remarks,
       },
     });

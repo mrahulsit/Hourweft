@@ -106,7 +106,7 @@ export async function buildExcelBuffer(entries: ExcelEntryRow[]): Promise<Buffer
 
   if (rows.length === 0) {
     ws.addRow({});
-    ws.getCell('A2').value = 'No entries for this month';
+    ws.getCell('A2').value = 'No entries for this period';
   }
 
   const totalRow = ws.addRow({

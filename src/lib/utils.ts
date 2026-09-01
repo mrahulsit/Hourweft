@@ -1,14 +1,41 @@
-export function parseMonth(month?: string, year?: string): { month: number; year: number } {
-  const m = month ? parseInt(month, 10) : new Date().getMonth() + 1;
-  const y = year ? parseInt(year, 10) : new Date().getFullYear();
+const DEFAULT_TIMEZONE = 'Asia/Kolkata';
+
+/** Calendar date (YYYY-MM-DD) as observed right now in the given IANA timezone. */
+export function todayKeyInTimezone(timezone: string = DEFAULT_TIMEZONE): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date());
+    const y = parts.find((p) => p.type === 'year')!.value;
+    const m = parts.find((p) => p.type === 'month')!.value;
+    const d = parts.find((p) => p.type === 'day')!.value;
+    return `${y}-${m}-${d}`;
+  } catch {
+    return formatDateKey(new Date());
+  }
+}
+
+/** {month, year} as observed right now in the given IANA timezone. */
+export function todayMonthYearInTimezone(timezone: string = DEFAULT_TIMEZONE): { month: number; year: number } {
+  const [y, m] = todayKeyInTimezone(timezone).split('-').map(Number);
+  return { month: m, year: y };
+}
+
+export function parseMonth(month?: string, year?: string, timezone?: string): { month: number; year: number } {
+  const fallback = todayMonthYearInTimezone(timezone);
+  const m = month ? Number.parseInt(month, 10) : fallback.month;
+  const y = year ? Number.parseInt(year, 10) : fallback.year;
   return {
-    month: m >= 1 && m <= 12 ? m : new Date().getMonth() + 1,
-    year: y >= 1900 && y <= 2100 ? y : new Date().getFullYear(),
+    month: m >= 1 && m <= 12 ? m : fallback.month,
+    year: y >= 1900 && y <= 2100 ? y : fallback.year,
   };
 }
 
 export function getDaysInMonth(month: number, year: number): number {
-  return new Date(year, month, 0).getDate();
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
 export function getMonthStart(month: number, year: number): Date {

@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { authenticate } from '../middleware/auth';
-import { prisma } from '../lib/prisma';
+import { prisma, getUserTimezone } from '../lib/prisma';
 import {
   parseMonth,
   getMonthStart,
@@ -17,7 +17,8 @@ router.use(authenticate);
 router.get('/', async (req: Request, res: Response) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
   try {
-    const { month, year } = parseMonth(req.query.month as string, req.query.year as string);
+    const timezone = await getUserTimezone(req.user.id);
+    const { month, year } = parseMonth(req.query.month as string, req.query.year as string, timezone);
     const start = getMonthStart(month, year);
     const end = getMonthEnd(month, year);
 

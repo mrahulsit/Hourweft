@@ -35,6 +35,8 @@ export interface CreateWorkEntryInput {
   category: string;
   description: string;
   hours: number;
+  startTime?: string | null;
+  endTime?: string | null;
   remarks?: string | null;
 }
 

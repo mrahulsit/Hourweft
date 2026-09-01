@@ -12,6 +12,7 @@ import projectsRoutes from './routes/projects';
 import settingsRoutes from './routes/settings';
 import dashboardRoutes from './routes/dashboard';
 import exportRoutes from './routes/export';
+import importRoutes from './routes/import';
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '5000', 10);
@@ -37,6 +38,7 @@ app.use('/api/projects', projectsRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/export', exportRoutes);
+app.use('/api/import', importRoutes);
 
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);

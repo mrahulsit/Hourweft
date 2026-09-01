@@ -15,24 +15,8 @@ function formatDayShort(date: Date): string {
   return `${dd}-${mm}-${date.getFullYear()}`;
 }
 
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
 export function buildPdfBuffer(
-  month: number,
-  year: number,
+  periodLabel: string,
   employeeName: string,
   entries: PdfEntryRow[]
 ): Buffer {
@@ -48,14 +32,14 @@ export function buildPdfBuffer(
 
   doc.setFontSize(14);
   doc.setTextColor(30, 41, 59);
-  doc.text('Monthly Timesheet', pageWidth - margin, 22, { align: 'right' });
+  doc.text('Timesheet', pageWidth - margin, 22, { align: 'right' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
   doc.setTextColor(100, 116, 139);
   doc.text(`Employee: ${employeeName || 'N/A'}`, margin, 34);
   doc.text(
-    `Month: ${MONTH_NAMES[month - 1]} ${year}`,
+    `Period: ${periodLabel}`,
     pageWidth - margin,
     34,
     { align: 'right' }
@@ -105,7 +89,7 @@ export function buildPdfBuffer(
   if (entries.length === 0) {
     doc.setFontSize(10);
     doc.setTextColor(100, 116, 139);
-    doc.text('No entries for this month.', margin, 60);
+    doc.text('No entries for this period.', margin, 60);
   }
 
   const dataUri = doc.output('arraybuffer');
