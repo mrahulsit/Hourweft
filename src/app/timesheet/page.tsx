@@ -140,7 +140,7 @@ export default function TimesheetPage() {
   };
 
   return (
-    <div>
+    <div className="animate-fade-in">
       <PageHeader
         title="Timesheet"
         description="Monthly view with export options"
@@ -178,8 +178,8 @@ export default function TimesheetPage() {
           )}
           Export PDF
         </Button>
-        <span className="ml-auto text-sm font-medium text-gray-600">
-          Monthly Total: <span className="font-semibold">{totalHours.toFixed(2)} hrs</span>
+        <span className="ml-auto rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+          Monthly Total: {totalHours.toFixed(2)} hrs
         </span>
       </div>
 
@@ -188,76 +188,83 @@ export default function TimesheetPage() {
       </div>
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-xl bg-gray-100" />
+        <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60" />
       ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-gray-300 bg-white py-16 text-center">
-          <FileText className="h-8 w-8 text-gray-300" />
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <FileText className="h-7 w-7 text-slate-400 dark:text-slate-500" />
+          </div>
           <div>
-            <p className="text-sm font-medium text-gray-600">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
               No entries for {monthName(month)} {year}
             </p>
-            <p className="text-xs text-gray-400">
+            <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
               Go to the Dashboard or Daily Log to add entries.
             </p>
           </div>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
-          <table className="w-full min-w-[600px] text-left text-sm">
-            <thead>
-              <tr className="border-b border-gray-200 bg-gray-50">
-                <th className="px-4 py-3 font-semibold text-gray-700">Date</th>
-                <th className="px-4 py-3 font-semibold text-gray-700">Day</th>
-                <th className="px-4 py-3 font-semibold text-gray-700">
-                  Projects / Work Summary
-                </th>
-                <th className="px-4 py-3 text-right font-semibold text-gray-700">
-                  Total Hours
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr
-                  key={row.date}
-                  className="border-b border-gray-100 last:border-0 hover:bg-gray-50"
-                >
-                  <td className="px-4 py-3 whitespace-nowrap font-medium">
-                    {formatShortDate(row.date)}
+        <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_0_rgb(0_0_0/0.03),0_1px_3px_0_rgb(0_0_0/0.06)] dark:border-slate-800 dark:bg-slate-900">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[600px] text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/60">
+                  <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">Date</th>
+                  <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">Day</th>
+                  <th className="px-4 py-3 font-semibold text-slate-700 dark:text-slate-300">
+                    Projects / Work Summary
+                  </th>
+                  <th className="px-4 py-3 text-right font-semibold text-slate-700 dark:text-slate-300">
+                    Total Hours
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row, idx) => (
+                  <tr
+                    key={row.date}
+                    className={`border-b border-slate-100 last:border-0 hover:bg-indigo-50/40 dark:border-slate-800 dark:hover:bg-indigo-500/5 ${
+                      idx % 2 === 1 ? "bg-slate-50/50 dark:bg-slate-800/30" : "bg-white dark:bg-transparent"
+                    }`}
+                  >
+                    <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-900 dark:text-slate-100">
+                      {formatShortDate(row.date)}
+                    </td>
+                    <td className="px-4 py-3 text-slate-500 dark:text-slate-400">{row.day}</td>
+                    <td className="px-4 py-3">
+                      <div className="space-y-1">
+                        {row.descriptions.map((d, i) => (
+                          <p key={i} className="text-slate-700 dark:text-slate-300">
+                            {d}
+                          </p>
+                        ))}
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 text-right font-semibold text-slate-900 dark:text-slate-100">
+                      {row.totalHours.toFixed(2)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-slate-200 bg-indigo-50/60 dark:border-slate-700 dark:bg-indigo-500/10">
+                  <td colSpan={3} className="px-4 py-3.5 font-semibold text-slate-800 dark:text-slate-200">
+                    Total
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{row.day}</td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-1">
-                      {row.descriptions.map((d, i) => (
-                        <p key={i} className="text-gray-700">
-                          {d}
-                        </p>
-                      ))}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-right font-semibold">
-                    {row.totalHours.toFixed(2)}
+                  <td className="px-4 py-3.5 text-right font-bold text-indigo-700 dark:text-indigo-300">
+                    {totalHours.toFixed(2)}
                   </td>
                 </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="border-t-2 border-gray-200 bg-gray-50">
-                <td colSpan={3} className="px-4 py-3 font-semibold text-gray-700">
-                  Total
-                </td>
-                <td className="px-4 py-3 text-right font-bold text-gray-900">
-                  {totalHours.toFixed(2)}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+              </tfoot>
+            </table>
+          </div>
         </div>
       )}
 
       {settings && (
-        <p className="mt-4 text-xs text-gray-400">
-          Exports use employee name: <span className="font-medium">{settings.employeeName || "Not set"}</span>
+        <p className="mt-4 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
+          Exports use employee name:{" "}
+          <span className="font-semibold text-slate-700 dark:text-slate-200">{settings.employeeName || "Not set"}</span>
         </p>
       )}
     </div>

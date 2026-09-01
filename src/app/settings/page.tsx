@@ -84,7 +84,7 @@ export default function SettingsPage() {
       />
 
       {loading ? (
-        <div className="h-64 animate-pulse rounded-xl bg-gray-100" />
+        <div className="h-64 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60" />
       ) : (
         <Card>
           <CardHeader>

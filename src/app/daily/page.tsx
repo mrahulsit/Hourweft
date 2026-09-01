@@ -92,7 +92,7 @@ export default function DailyLogPage() {
   const today = todayISO();
 
   return (
-    <div>
+    <div className="animate-fade-in">
       <PageHeader
         title="Daily Log"
         description="All your work entries, grouped by day"
@@ -104,17 +104,23 @@ export default function DailyLogPage() {
         <div className="space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className="space-y-2">
-              <div className="h-5 w-48 animate-pulse rounded bg-gray-200" />
-              <div className="h-20 animate-pulse rounded-xl bg-gray-100" />
+              <div className="h-5 w-48 animate-pulse rounded bg-slate-200/70 dark:bg-slate-800" />
+              <div className="h-20 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60" />
             </div>
           ))}
         </div>
       ) : days.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-gray-300 bg-white py-16 text-center">
-          <CalendarDays className="h-8 w-8 text-gray-300" />
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
+            <CalendarDays className="h-7 w-7 text-slate-400 dark:text-slate-500" />
+          </div>
           <div>
-            <p className="text-sm font-medium text-gray-600">No entries for the current month</p>
-            <p className="text-xs text-gray-400">Add your first work entry.</p>
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+              No entries for the current month
+            </p>
+            <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
+              Add your first work entry.
+            </p>
           </div>
           <Button onClick={() => setAddOpen(true)}>Add Work Entry</Button>
         </div>
@@ -124,17 +130,17 @@ export default function DailyLogPage() {
             <section key={day.date}>
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-semibold text-gray-900">
+                  <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                     {formatLongDate(day.date)}
                     {day.date === today && (
-                      <span className="ml-2 rounded bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700">
+                      <span className="ml-2 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
                         Today
                       </span>
                     )}
                   </h2>
-                  <p className="text-xs text-gray-400">{weekdayName(day.date)}</p>
+                  <p className="text-xs text-slate-400 dark:text-slate-500">{weekdayName(day.date)}</p>
                 </div>
-                <span className="text-sm font-medium text-gray-600">
+                <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   Daily Total: {day.totalHours.toFixed(2)} hrs
                 </span>
               </div>

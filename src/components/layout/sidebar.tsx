@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Clock, CalendarDays, LayoutDashboard, Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { clearToken } from "@/lib/api";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
@@ -23,11 +24,16 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="hidden md:flex md:w-60 md:flex-col fixed inset-y-0 border-r border-gray-200 bg-white">
-      <div className="flex h-16 items-center gap-2 border-b border-gray-200 px-6">
-        <Clock className="h-6 w-6 text-blue-600" />
-        <span className="text-xl font-bold text-gray-900">WorkLog</span>
+    <aside className="fixed inset-y-0 hidden w-60 flex-col border-r border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 md:flex">
+      <div className="flex h-16 items-center gap-2.5 border-b border-slate-200/80 px-6 dark:border-slate-800">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm">
+          <Clock className="h-5 w-5 text-white" />
+        </div>
+        <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          WorkLog
+        </span>
       </div>
+
       <nav className="flex-1 space-y-1 p-3">
         {NAV_ITEMS.map((item) => {
           const active = pathname === item.href;
@@ -36,26 +42,40 @@ export function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
                 active
-                  ? "bg-blue-50 text-blue-700"
-                  : "text-gray-700 hover:bg-gray-100"
+                  ? "bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-700 dark:from-indigo-500/20 dark:to-violet-500/10 dark:text-indigo-300"
+                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
               )}
             >
-              <item.icon className="h-4 w-4" />
+              {active && (
+                <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-indigo-600" />
+              )}
+              <item.icon
+                className={cn(
+                  "h-[18px] w-[18px] transition-colors",
+                  active
+                    ? "text-indigo-600 dark:text-indigo-400"
+                    : "text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300"
+                )}
+              />
               {item.label}
             </Link>
           );
         })}
       </nav>
-      <div className="border-t border-gray-200 p-3">
-        <button
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
-        >
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </button>
+
+      <div className="border-t border-slate-200/80 p-3 dark:border-slate-800">
+        <div className="mb-1 flex items-center justify-between px-2">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2.5 rounded-xl px-1 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-red-600 dark:text-slate-400 dark:hover:text-red-400"
+          >
+            <LogOut className="h-[18px] w-[18px]" />
+            Sign out
+          </button>
+          <ThemeToggle className="h-8 w-8" />
+        </div>
       </div>
     </aside>
   );
