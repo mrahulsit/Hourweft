@@ -46,4 +46,5 @@ model UserSettings {
   defaultProject String  @default("")
   timezone       String  @default("Asia/Kolkata")
   standardHours  Decimal @default(8) @db.Decimal(4, 2)
+  theme          String  @default("system")
 }

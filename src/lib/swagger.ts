@@ -76,6 +76,7 @@ export const swaggerSpec = {
           defaultProject: { type: 'string' },
           timezone: { type: 'string' },
           standardHours: { type: 'number' },
+          theme: { type: 'string', enum: ['light', 'dark', 'system'], description: 'UI theme preference' },
         },
       },
       DashboardStats: {
