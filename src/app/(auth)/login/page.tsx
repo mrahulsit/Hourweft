@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Clock, Lock, Mail } from "lucide-react";
+import { Clock, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +22,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -75,13 +76,17 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <div className="relative flex items-center gap-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur">
-              <Clock className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-white">Your personal timesheet</p>
-              <p className="text-xs text-indigo-200">Built for daily consistency</p>
+          <div className="relative">
+            <p className="text-sm font-semibold text-white">Your workday, organised.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {["Daily logging", "Monthly review", "PDF & Excel export"].map((feature) => (
+                <span
+                  key={feature}
+                  className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-indigo-50 backdrop-blur"
+                >
+                  {feature}
+                </span>
+              ))}
             </div>
           </div>
         </div>
@@ -93,14 +98,17 @@ export default function LoginPage() {
               <Clock className="h-7 w-7 text-white" />
             </div>
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">WorkLog</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Track your work, effortlessly.
+            </p>
           </div>
 
-          <div className="mb-6 hidden lg:block">
+          <div className="mb-6">
             <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               Welcome back
             </h2>
             <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Sign in to continue to WorkLog
+              Sign in to continue to your workspace.
             </p>
           </div>
 
@@ -121,6 +129,7 @@ export default function LoginPage() {
                   autoComplete="username"
                   placeholder="you@example.com"
                   className="pl-9"
+                  disabled={submitting}
                   aria-invalid={!!errors.email}
                   {...register("email")}
                 />
@@ -136,12 +145,25 @@ export default function LoginPage() {
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  className="pl-9"
+                  className="pl-9 pr-10"
+                  disabled={submitting}
                   aria-invalid={!!errors.password}
                   {...register("password")}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-300"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
               </div>
               {errors.password && (
                 <p className="text-sm text-red-500">{errors.password.message}</p>
@@ -154,7 +176,7 @@ export default function LoginPage() {
           </form>
 
           <p className="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
-            Secure personal tracking for your work hours.
+            Your timesheets stay organised and accessible across your workspace.
           </p>
         </div>
       </div>
