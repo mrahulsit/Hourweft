@@ -5,7 +5,7 @@
 @theme inline {
   --color-background: #ffffff;
   --color-foreground: #0f172a;
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-montserrat);
   --font-mono: var(--font-geist-mono);
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
