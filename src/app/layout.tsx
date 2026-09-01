@@ -2,11 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/lib/theme";
-import { AuthProvider } from "@/components/auth/auth-provider";
-import { AddEntryProvider } from "@/components/add-entry-provider";
-import { Sidebar } from "@/components/layout/sidebar";
-import { BottomNav } from "@/components/layout/bottom-nav";
-import { MobileTopBar } from "@/components/layout/mobile-top-bar";
 import { Toaster } from "sonner";
 
 const geistSans = Geist({
@@ -33,20 +28,7 @@ export default function RootLayout({
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full bg-[#f8fafc] font-sans text-slate-900 transition-colors duration-200 dark:bg-[#0b1220] dark:text-slate-100">
         <ThemeProvider>
-          <AuthProvider>
-            <AddEntryProvider>
-              <div className="min-h-screen">
-                <Sidebar />
-                <MobileTopBar />
-                <div className="md:pl-60">
-                  <main className="mx-auto max-w-5xl px-4 pb-24 pt-20 md:px-8 md:py-8 md:pb-8">
-                    {children}
-                  </main>
-                </div>
-                <BottomNav />
-              </div>
-            </AddEntryProvider>
-          </AuthProvider>
+          {children}
         </ThemeProvider>
         <Toaster position="top-right" richColors closeButton theme="system" />
       </body>
