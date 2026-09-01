@@ -27,6 +27,8 @@ export const swaggerSpec = {
           email: { type: 'string', format: 'email' },
           name: { type: 'string', nullable: true },
           image: { type: 'string', nullable: true, description: 'Base64 data-URL avatar' },
+          securityQuestion: { type: 'string', nullable: true },
+          createdAt: { type: 'string', format: 'date-time', nullable: true },
         },
       },
       AuthResponse: {
@@ -309,6 +311,85 @@ export const swaggerSpec = {
           },
           401: {
             description: 'Unauthorized',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+          },
+        },
+      },
+      put: {
+        tags: ['Auth'],
+        security: [{ bearerAuth: [] }],
+        summary: 'Update the current user (name and/or avatar image)',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  name: { type: 'string', description: 'Display name' },
+                  image: { type: 'string', nullable: true, description: 'Base64 data-URL avatar' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Updated user',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { user: { $ref: '#/components/schemas/User' } },
+                },
+              },
+            },
+          },
+          400: {
+            description: 'Invalid input',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+          },
+        },
+      },
+    },
+    '/api/auth/password': {
+      put: {
+        tags: ['Auth'],
+        security: [{ bearerAuth: [] }],
+        summary: 'Change the current user password',
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['currentPassword', 'newPassword'],
+                properties: {
+                  currentPassword: { type: 'string', format: 'password' },
+                  newPassword: { type: 'string', format: 'password', minLength: 6 },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Password changed',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: { success: { type: 'boolean' } },
+                },
+              },
+            },
+          },
+          400: {
+            description: 'Invalid input',
+            content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
+          },
+          403: {
+            description: 'Current password is incorrect',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
           },
         },

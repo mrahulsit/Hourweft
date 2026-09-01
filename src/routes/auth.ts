@@ -48,6 +48,24 @@ function publicUser(user: { id: string; email: string; name: string | null; imag
   return { id: user.id, email: user.email, name: user.name, image: user.image };
 }
 
+function meUser(user: {
+  id: string;
+  email: string;
+  name: string | null;
+  image: string | null;
+  securityQuestion: string | null;
+  createdAt: Date;
+}) {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    image: user.image,
+    securityQuestion: user.securityQuestion,
+    createdAt: user.createdAt.toISOString(),
+  };
+}
+
 router.post('/register', async (req: Request, res: Response) => {
   try {
     const body = req.body ?? {};
@@ -231,14 +249,74 @@ router.post('/reset-password', async (req: Request, res: Response) => {
 router.get('/me', authenticate, async (req: Request, res: Response) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
   const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-  return res.json({
-    user: {
-      id: req.user.id,
-      email: req.user.email,
-      name: user?.name ?? null,
-      image: user?.image ?? null,
-    },
-  });
+  if (!user) return res.status(404).json({ error: 'Account not found' });
+  return res.json({ user: meUser(user) });
+});
+
+router.put('/me', authenticate, async (req: Request, res: Response) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  try {
+    const body = req.body ?? {};
+    const data: { name?: string | null; image?: string | null } = {};
+    if (body.name !== undefined) {
+      const name = String(body.name).trim().slice(0, 100);
+      data.name = name || null;
+    }
+    if (body.image !== undefined) {
+      try {
+        data.image = validateImage(body.image);
+      } catch {
+        return res.status(400).json({ error: 'Profile image is invalid or too large' });
+      }
+    }
+    const user = await prisma.user.update({ where: { id: req.user.id }, data });
+    return res.json({ user: meUser(user) });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Failed to update profile' });
+  }
+});
+
+router.put('/password', authenticate, async (req: Request, res: Response) => {
+  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
+  try {
+    const { currentPassword, newPassword } = (req.body ?? {}) as {
+      currentPassword?: string;
+      newPassword?: string;
+    };
+
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({ error: 'Current and new password are required' });
+    }
+    if (newPassword.length < 6) {
+      return res.status(400).json({ error: 'New password must be at least 6 characters' });
+    }
+    if (newPassword === currentPassword) {
+      return res.status(400).json({ error: 'New password must be different from the current one' });
+    }
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    if (!user) return res.status(404).json({ error: 'Account not found' });
+
+    let valid = false;
+    if (!user.passwordHash) {
+      valid = APP_EMAIL === req.user.email && APP_PASSWORD !== '' && safeEqual(currentPassword, APP_PASSWORD);
+    } else {
+      valid = verifyPassword(currentPassword, user.passwordHash);
+    }
+    if (!valid) {
+      return res.status(403).json({ error: 'Current password is incorrect' });
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: hashPassword(newPassword) },
+    });
+    return res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Failed to change password' });
+  }
 });
 
 router.put('/avatar', authenticate, async (req: Request, res: Response) => {
