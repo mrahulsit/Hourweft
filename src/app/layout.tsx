@@ -17,6 +17,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "WorkLog",
   description: "Personal work-log and timesheet tracker",
+  icons: {
+    icon: "/worklog-logo.png",
+    shortcut: "/worklog-logo.png",
+    apple: "/worklog-logo.png",
+  },
 };
 
 export default function RootLayout({

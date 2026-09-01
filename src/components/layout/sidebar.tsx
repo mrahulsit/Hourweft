@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Clock, CalendarDays, LayoutDashboard, Settings, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { clearToken } from "@/lib/api";
+import { Logo } from "@/components/logo";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const NAV_ITEMS = [
@@ -26,9 +27,7 @@ export function Sidebar() {
   return (
     <aside className="fixed inset-y-0 hidden w-60 flex-col border-r border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 md:flex">
       <div className="flex h-16 items-center gap-2.5 border-b border-slate-200/80 px-6 dark:border-slate-800">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm">
-          <Clock className="h-5 w-5 text-white" />
-        </div>
+        <Logo size={36} className="rounded-xl" />
         <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           WorkLog
         </span>

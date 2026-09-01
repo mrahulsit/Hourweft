@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Clock, Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/logo";
 import { api, setToken } from "@/lib/api";
 
 const loginSchema = z.object({
@@ -58,9 +59,7 @@ export default function LoginPage() {
           <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-violet-400/20 blur-2xl" />
 
           <div className="relative flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
-              <Clock className="h-5 w-5 text-white" />
-            </div>
+            <Logo size={36} className="rounded-xl" />
             <span className="text-xl font-bold text-white">WorkLog</span>
           </div>
 
@@ -94,9 +93,7 @@ export default function LoginPage() {
         {/* Form panel */}
         <div className="flex flex-col justify-center p-8 sm:p-12">
           <div className="mb-8 flex flex-col items-center gap-2 text-center lg:hidden">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 shadow-sm">
-              <Clock className="h-7 w-7 text-white" />
-            </div>
+            <Logo size={48} className="rounded-2xl" />
             <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">WorkLog</h1>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Track your work, effortlessly.
