@@ -21,6 +21,8 @@ export interface WorkEntry {
   category: string;
   description: string;
   hours: number;
+  startTime: string | null;
+  endTime: string | null;
   remarks: string | null;
   createdAt: string;
   updatedAt: string;
@@ -129,4 +131,36 @@ export function currentYear(): number {
 
 export function daysInMonth(month: number, year: number): number {
   return new Date(year, month, 0).getDate();
+}
+
+export function addDaysISO(dateStr: string, days: number): string {
+  const d = parseISO(dateStr);
+  d.setDate(d.getDate() + days);
+  return formatDateToISO(d);
+}
+
+export function startOfWeekISO(dateStr: string): string {
+  const d = parseISO(dateStr);
+  const day = d.getDay();
+  const shift = day === 0 ? -6 : 1 - day;
+  d.setDate(d.getDate() + shift);
+  return formatDateToISO(d);
+}
+
+export function formatWeekRange(weekStart: string): string {
+  const start = parseISO(weekStart);
+  const end = parseISO(weekStart);
+  end.setDate(end.getDate() + 6);
+  const fmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+  return `${fmt.format(start)} – ${fmt.format(end)}`;
+}
+
+export function weekdaysInMonth(month: number, year: number): number {
+  let count = 0;
+  const total = daysInMonth(month, year);
+  for (let d = 1; d <= total; d++) {
+    const day = new Date(year, month - 1, d).getDay();
+    if (day !== 0 && day !== 6) count++;
+  }
+  return count;
 }

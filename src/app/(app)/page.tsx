@@ -2,24 +2,21 @@
 
 import { useEffect, useState, useCallback, useMemo } from "react";
 import {
-  Plus,
   Clock,
-  CalendarDays,
-  FileText,
-  CalendarX2,
-  ArrowRight,
-  Trophy,
+  CalendarRange,
+  Briefcase,
+  CalendarCheck2,
+  Clock3,
 } from "lucide-react";
-import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/page-header";
-import { WorkEntryForm } from "@/components/work-entry-form";
-import { WorkEntryCard } from "@/components/work-entry-card";
+import { Card } from "@/components/ui/card";
+import { StatCard, StatSkeleton } from "@/components/ui/stat-card";
+import { EntryRow } from "@/components/entry-row";
+import { EntryDrawer } from "@/components/entry-drawer";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { WeeklyChart } from "@/components/dashboard/weekly-chart";
-import { ProgressRing } from "@/components/dashboard/progress-ring";
-import { useCountUp } from "@/hooks/use-count-up";
+import { TodayTimeline } from "@/components/dashboard/today-timeline";
+import { EmptyState } from "@/components/ui/empty-state";
 import { SAVED_EVENT } from "@/components/add-entry-provider";
 import { useAuth } from "@/components/auth/auth-provider";
 import { api } from "@/lib/api";
@@ -29,46 +26,12 @@ import {
   formatLongDate,
   monthName,
   todayISO,
-  formatShortDate,
+  parseISO,
+  addDaysISO,
+  weekdaysInMonth,
 } from "@/lib/constants";
+import { formatDuration } from "@/lib/format";
 import type { DashboardStats, UserSettings, WorkEntry } from "@/lib/constants";
-
-function StatCard({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  tile,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  sub: string;
-  tile: string;
-}) {
-  const animated = useCountUp(value);
-  const rounded = value % 1 !== 0 ? animated.toFixed(1) : Math.round(animated).toFixed(0);
-  return (
-    <Card className="group hover:shadow-lifted transition-shadow">
-      <CardContent className="flex items-start gap-4 p-5">
-        <div
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${tile} shadow-sm transition-transform group-hover:scale-105`}
-        >
-          <Icon className="h-6 w-6 text-white" />
-        </div>
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-slate-500 dark:text-slate-400">
-            {label}
-          </p>
-          <p className="mt-0.5 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-            {rounded}
-          </p>
-          <p className="truncate text-xs text-slate-400 dark:text-slate-500">{sub}</p>
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -129,10 +92,26 @@ export default function DashboardPage() {
     [user]
   );
 
-  const monthTarget = useMemo(
-    () => (stats ? Number((stats.daysInMonth * 5 / 7).toFixed(0)) * (settings?.standardHours || 8) : 0),
-    [stats, settings]
-  );
+  const weekTotal = useMemo(() => {
+    const monday = parseISO(addDaysISO(todayISO(), -(parseISO(todayISO()).getDay() || 7) + 1));
+    let total = 0;
+    for (const e of monthEntries) {
+      const d = parseISO(e.workDate);
+      if (d >= monday && d <= parseISO(todayISO())) total += e.hours;
+    }
+    return total;
+  }, [monthEntries]);
+
+  const workingDays = useMemo(() => {
+    if (!stats) return 0;
+    const logged = new Set(monthEntries.map((e) => e.workDate));
+    const days = new Set(logged);
+    stats.missingWeekdays.forEach((d) => days.delete(d));
+    return days.size;
+  }, [stats, monthEntries]);
+
+  const monthTotal = stats?.totalHours ?? 0;
+  const totalWeekdays = stats ? weekdaysInMonth(stats.month, stats.year) : 0;
 
   const handleDelete = async () => {
     if (!deleting) return;
@@ -154,158 +133,123 @@ export default function DashboardPage() {
     }
   };
 
+  const today = todayISO();
+  const standardHours = settings?.standardHours || 8;
+
   return (
     <div className="animate-fade-in">
-      <PageHeader
-        title={
-          firstName ? (
-            <>
-              {greeting()}, <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">{firstName}</span>
-            </>
-          ) : (
-            "Dashboard"
-          )
-        }
-        description={`Here's your work for ${monthName(currentMonth())} ${currentYear()}`}
-        defaultDate={todayISO()}
-        onSaved={load}
-      />
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-page-title text-slate-900 dark:text-slate-100">
+            {firstName ? (
+              <>
+                {greeting()}, <span className="text-brand-600 dark:text-brand-400">{firstName}</span>
+              </>
+            ) : (
+              "Overview"
+            )}
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            {formatLongDate(today)}
+          </p>
+        </div>
+        <Button onClick={() => setAddOpen(true)} className="shrink-0">
+          <Clock3 className="h-4 w-4" />
+          Log Work
+        </Button>
+      </div>
 
       {loading ? (
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-28 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800" />
-            ))}
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="h-64 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800" />
-            <div className="h-64 animate-pulse rounded-2xl bg-slate-200/70 dark:bg-slate-800" />
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => (
+            <StatSkeleton key={i} />
+          ))}
         </div>
-      ) : stats ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard
-              icon={Clock}
-              label="Total Hours"
-              value={stats.totalHours}
-              sub={`in ${monthName(stats.month)}`}
-              tile="from-indigo-500 to-violet-600"
-            />
-            <StatCard
-              icon={CalendarDays}
-              label="Days Logged"
-              value={stats.daysLogged}
-              sub={`of ${stats.daysInMonth} days`}
-              tile="from-emerald-500 to-teal-600"
-            />
-            <StatCard
-              icon={FileText}
-              label="Work Entries"
-              value={stats.entryCount}
-              sub="total entries"
-              tile="from-amber-500 to-orange-600"
-            />
-            <StatCard
-              icon={CalendarX2}
-              label="Missing Weekdays"
-              value={stats.missingWeekdays.length}
-              sub={
-                stats.missingWeekdays.length === 0 ? "month complete" : "weekdays to fill"
-              }
-              tile={
-                stats.missingWeekdays.length > 0
-                  ? "from-rose-500 to-pink-600"
-                  : "from-emerald-500 to-teal-600"
-              }
-            />
-          </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard
+            icon={Clock}
+            label="Today"
+            value={todayTotal}
+            formatValue={(n) => formatDuration(n)}
+            sub={formatLongDate(today)}
+          />
+          <StatCard
+            icon={CalendarRange}
+            label="This Week"
+            value={weekTotal}
+            formatValue={(n) => formatDuration(n)}
+            sub={`Target ${formatDuration(standardHours * 5)}`}
+          />
+          <StatCard
+            icon={Briefcase}
+            label="This Month"
+            value={monthTotal}
+            formatValue={(n) => formatDuration(n)}
+            sub={monthName(currentMonth())}
+          />
+          <StatCard
+            icon={CalendarCheck2}
+            label="Working Days"
+            display={`${workingDays} / ${totalWeekdays}`}
+            sub="weekdays logged"
+          />
+        </div>
+      )}
 
-          <div className="mt-6 grid gap-4 lg:grid-cols-2">
-            <Card>
-              <WeeklyChart entries={monthEntries} />
-            </Card>
-            <Card>
-              <ProgressRing
-                value={stats.totalHours}
-                target={monthTarget || 1}
-                label="Monthly goal"
-              />
-            </Card>
+      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+        <Card className="p-5">
+          <div className="mb-2 flex items-center justify-between">
+            <h2 className="text-section-heading text-slate-900 dark:text-slate-100">
+              Today&apos;s Timeline
+            </h2>
+            <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+              {formatDuration(todayTotal)}
+            </span>
           </div>
-
-          <div className="mt-6 overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-r from-amber-50 to-orange-50 p-4 dark:border-amber-500/30 dark:from-amber-500/10 dark:to-orange-500/10">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                {stats.missingWeekdays.length === 0 ? (
-                  <Trophy className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-                ) : (
-                  <CalendarX2 className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                )}
-                <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                  {stats.missingWeekdays.length === 0 ? "Month Complete" : "Missing Entries"}
-                </h3>
-              </div>
-              <Link
-                href="/timesheet"
-                className="inline-flex items-center gap-1 rounded-lg bg-white/70 px-2.5 py-1 text-xs font-medium text-amber-800 shadow-sm transition-colors hover:bg-white dark:bg-white/10 dark:text-amber-300 dark:hover:bg-white/20"
-              >
-                View timesheet <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-            {stats.missingWeekdays.length === 0 ? (
-              <p className="mt-2 text-sm font-medium text-emerald-700 dark:text-emerald-400">
-                All weekdays in {monthName(stats.month)} {stats.year} have entries. Great job!
-              </p>
-            ) : (
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
-                {stats.missingWeekdays.map((date) => (
-                  <span
-                    key={date}
-                    className="rounded-lg border border-amber-200 bg-white px-2.5 py-1 text-xs font-medium text-amber-800 shadow-sm dark:border-amber-500/30 dark:bg-white/10 dark:text-amber-300"
-                  >
-                    {formatShortDate(date)}
-                  </span>
-                ))}
-              </div>
-            )}
+          <p className="mb-3 text-xs text-slate-400 dark:text-slate-500">09:00 — 18:00</p>
+          {todayEntries.some((e) => e.startTime && e.endTime) ? (
+            <TodayTimeline entries={todayEntries} />
+          ) : (
+            <p className="py-6 text-center text-sm text-slate-400 dark:text-slate-500">
+              Add start/end times to your entries to see them on a timeline.
+            </p>
+          )}
+          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+            <span>09:00</span>
+            <span>12:00</span>
+            <span>15:00</span>
+            <span>18:00</span>
           </div>
-        </>
-      ) : null}
+        </Card>
 
-      <div className="mt-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-            Today&apos;s Entries
+        <Card className="p-5">
+          <WeeklyChart entries={monthEntries} />
+        </Card>
+      </div>
+
+      <div className="mt-6">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-section-heading text-slate-900 dark:text-slate-100">
+            Today&apos;s Work
           </h2>
-          <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-            {todayTotal} hrs total
-          </span>
+          <Button variant="outline" size="sm" onClick={() => setAddOpen(true)}>
+            Add Entry
+          </Button>
         </div>
 
         {todayEntries.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-12 text-center dark:border-slate-700 dark:bg-slate-900">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
-              <Clock className="h-7 w-7 text-slate-400 dark:text-slate-500" />
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                No work logged for today ({formatLongDate(todayISO())})
-              </p>
-              <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
-                Add your first entry for today.
-              </p>
-            </div>
-            <Button onClick={() => setAddOpen(true)}>
-              <Plus className="h-4 w-4" />
-              Add Work Entry
-            </Button>
-          </div>
+          <EmptyState
+            icon={Clock3}
+            title="No work logged today"
+            description="Add your first work entry to start today's log."
+            actionLabel="Log Work"
+            onAction={() => setAddOpen(true)}
+          />
         ) : (
-          <div className="space-y-3">
+          <Card className="divide-y divide-slate-100 p-2 dark:divide-slate-800">
             {todayEntries.map((entry) => (
-              <WorkEntryCard
+              <EntryRow
                 key={entry.id}
                 entry={entry}
                 onEdit={(e) => setEditing(e)}
@@ -313,19 +257,19 @@ export default function DashboardPage() {
                 onDuplicate={handleDuplicate}
               />
             ))}
-          </div>
+          </Card>
         )}
       </div>
 
-      <WorkEntryForm
+      <EntryDrawer
         open={addOpen}
         onOpenChange={setAddOpen}
-        defaultDate={todayISO()}
+        defaultDate={today}
         onSaved={load}
       />
 
       {editing && !addOpen && (
-        <WorkEntryForm
+        <EntryDrawer
           entry={editing}
           open={!!editing}
           onOpenChange={(open) => !open && setEditing(null)}

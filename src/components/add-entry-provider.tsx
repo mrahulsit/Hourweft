@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, ReactNode } from "react";
-import { WorkEntryForm } from "@/components/work-entry-form";
+import { EntryDrawer } from "@/components/entry-drawer";
 
 interface AddEntryContextValue {
   openAdd: (date?: string) => void;
@@ -35,7 +35,7 @@ export function AddEntryProvider({ children }: { children: ReactNode }) {
   return (
     <AddEntryContext.Provider value={{ openAdd }}>
       {children}
-      <WorkEntryForm
+      <EntryDrawer
         open={open}
         onOpenChange={setOpen}
         defaultDate={defaultDate}

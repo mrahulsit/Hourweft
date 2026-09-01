@@ -7,6 +7,7 @@ import { Avatar } from "@/components/avatar";
 import { ProfileDialog } from "@/components/profile-dialog";
 import { ChangePasswordDialog } from "@/components/change-password-dialog";
 import { useTheme, type ThemePreference } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -22,7 +23,7 @@ const THEME_OPTIONS: { value: ThemePreference; label: string; icon: typeof Sun }
   { value: "system", label: "System", icon: MonitorCog },
 ];
 
-export function ProfileMenu() {
+export function ProfileMenu({ collapsed = false }: { collapsed?: boolean }) {
   const { user, logout } = useAuth();
   const { theme, setTheme } = useTheme();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -46,18 +47,26 @@ export function ProfileMenu() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left outline-none transition-colors hover:bg-slate-100 focus-visible:bg-slate-100 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800"
+            title={user?.name || user?.email}
+            className={cn(
+              "flex w-full items-center rounded-xl px-2 py-2 text-left outline-none transition-colors hover:bg-slate-100 focus-visible:bg-slate-100 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800",
+              collapsed && "justify-center"
+            )}
           >
             <Avatar src={user?.image} name={user?.name} email={user?.email} size="md" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                {user?.name || user?.email}
-              </span>
-              <span className="block truncate text-xs text-slate-400 dark:text-slate-500">
-                {user?.email}
-              </span>
-            </span>
-            <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-400" />
+            {!collapsed && (
+              <>
+                <span className="min-w-0 flex-1 px-2">
+                  <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    {user?.name || user?.email}
+                  </span>
+                  <span className="block truncate text-xs text-slate-400 dark:text-slate-500">
+                    {user?.email}
+                  </span>
+                </span>
+                <ChevronsUpDown className="h-4 w-4 shrink-0 text-slate-400" />
+              </>
+            )}
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side="top" align="start" className="w-64">

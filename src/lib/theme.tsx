@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { api, getToken } from "@/lib/api";
+import { api, getToken, AUTH_CHANGED_EVENT } from "@/lib/api";
 import type { ThemePreference } from "@/lib/constants";
 
 export type { ThemePreference };
@@ -20,6 +20,7 @@ interface ThemeContextValue {
   resolvedTheme: Theme;
   setTheme: (t: ThemePreference) => void;
   toggle: () => void;
+  reapply: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
@@ -27,6 +28,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   resolvedTheme: "light",
   setTheme: () => {},
   toggle: () => {},
+  reapply: () => {},
 });
 
 export function useTheme() {
@@ -77,6 +79,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setTheme(next);
   }, [resolvedTheme, setTheme]);
 
+  const reapply = useCallback(() => {
+    resolve(theme);
+  }, [theme, resolve]);
+
   const loadFromServer = useCallback(() => {
     if (!getToken()) return;
     void api.settings
@@ -104,18 +110,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme, resolve]);
 
   useEffect(() => {
-    const sync = (e: StorageEvent) => {
-      if (e.key === "worklog_token") setSession((s) => s + 1);
+    const bump = () => setSession((s) => s + 1);
+    const syncCrossTab = (e: StorageEvent) => {
+      if (e.key === "worklog_token") bump();
     };
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
+    window.addEventListener("storage", syncCrossTab);
+    window.addEventListener(AUTH_CHANGED_EVENT, bump);
+    return () => {
+      window.removeEventListener("storage", syncCrossTab);
+      window.removeEventListener(AUTH_CHANGED_EVENT, bump);
+    };
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggle }}>
+    <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggle, reapply }}>
       <script
         dangerouslySetInnerHTML={{
-          __html: `(function(){try{var t=localStorage.getItem('worklog_theme');if(t==='light'){document.documentElement.classList.remove('dark');}else if(t==='dark'){document.documentElement.classList.add('dark');}else{var m=window.matchMedia('(prefers-color-scheme: dark)');if(m.matches){document.documentElement.classList.add('dark');}}window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){var t=localStorage.getItem('worklog_theme');if(t!=='light'&&t!=='dark'){if(e.matches){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}});}catch(err){}})();`,
+          __html: `(function(){try{if(window.location.pathname.indexOf('/login')===0){document.documentElement.classList.remove('dark');return;}var t=localStorage.getItem('worklog_theme');if(t==='light'){document.documentElement.classList.remove('dark');}else if(t==='dark'){document.documentElement.classList.add('dark');}else{var m=window.matchMedia('(prefers-color-scheme: dark)');if(m.matches){document.documentElement.classList.add('dark');}}window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){if(window.location.pathname.indexOf('/login')===0)return;var t=localStorage.getItem('worklog_theme');if(t!=='light'&&t!=='dark'){if(e.matches){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}});}catch(err){}})();`,
         }}
       />
       {children}

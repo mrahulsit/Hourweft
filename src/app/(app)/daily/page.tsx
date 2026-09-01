@@ -1,52 +1,40 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { CalendarDays } from "lucide-react";
-import { PageHeader } from "@/components/page-header";
-import { WorkEntryCard } from "@/components/work-entry-card";
-import { WorkEntryForm } from "@/components/work-entry-form";
-import { ConfirmDialog } from "@/components/confirm-dialog";
-import { SAVED_EVENT } from "@/components/add-entry-provider";
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { Clock3, ListChecks, Hourglass, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { StatCard, StatSkeleton } from "@/components/ui/stat-card";
+import { EntryRow } from "@/components/entry-row";
+import { EntryDrawer } from "@/components/entry-drawer";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { VerticalTimeline } from "@/components/dashboard/vertical-timeline";
+import { EmptyState } from "@/components/ui/empty-state";
+import { SAVED_EVENT } from "@/components/add-entry-provider";
 import { api } from "@/lib/api";
 import {
   formatLongDate,
   todayISO,
-  weekdayName,
+  addDaysISO,
+  startOfWeekISO,
 } from "@/lib/constants";
+import { formatDuration } from "@/lib/format";
 import type { WorkEntry } from "@/lib/constants";
 
-interface GroupedDay {
-  date: string;
-  entries: WorkEntry[];
-  totalHours: number;
-}
-
-function groupEntries(entries: WorkEntry[]): GroupedDay[] {
-  const map = new Map<string, GroupedDay>();
-  for (const e of entries) {
-    if (!map.has(e.workDate)) {
-      map.set(e.workDate, { date: e.workDate, entries: [], totalHours: 0 });
-    }
-    const group = map.get(e.workDate)!;
-    group.entries.push(e);
-    group.totalHours += e.hours;
-  }
-  return [...map.values()].sort((a, b) => b.date.localeCompare(a.date));
-}
-
 export default function DailyLogPage() {
-  const [days, setDays] = useState<GroupedDay[]>([]);
+  const [day, setDay] = useState<string>(todayISO());
+  const [entries, setEntries] = useState<WorkEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [addOpen, setAddOpen] = useState(false);
   const [editing, setEditing] = useState<WorkEntry | null>(null);
   const [deleting, setDeleting] = useState<WorkEntry | null>(null);
 
   const load = useCallback(async () => {
-    const now = new Date();
-    const res = await api.entries.list(now.getMonth() + 1, now.getFullYear());
-    setDays(groupEntries(res.entries));
-  }, []);
+    const month = Number(day.slice(5, 7));
+    const year = Number(day.slice(0, 4));
+    const res = await api.entries.list(month, year);
+    setEntries(res.entries.filter((e) => e.workDate === day));
+  }, [day]);
 
   useEffect(() => {
     let cancelled = false;
@@ -69,6 +57,10 @@ export default function DailyLogPage() {
     return () => window.removeEventListener(SAVED_EVENT, handler);
   }, [load]);
 
+  const totalHours = useMemo(() => entries.reduce((s, e) => s + e.hours, 0), [entries]);
+  const standard = 8;
+  const remaining = standard - totalHours;
+
   const handleDelete = async () => {
     if (!deleting) return;
     try {
@@ -89,86 +81,125 @@ export default function DailyLogPage() {
     }
   };
 
-  const today = todayISO();
+  const isToday = day === todayISO();
+  const isStartOfWeek = day === startOfWeekISO(day);
 
   return (
     <div className="animate-fade-in">
-      <PageHeader
-        title="Daily Log"
-        description="All your work entries, grouped by day"
-        defaultDate={today}
-        onSaved={load}
-      />
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-page-title text-slate-900 dark:text-slate-100">
+            Daily Log
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            {formatLongDate(day)}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={() => setDay((d) => addDaysISO(d, -1))}
+            aria-label="Previous day"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </Button>
+          <span className="min-w-[7.5rem] text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
+            {formatLongDate(day)}
+          </span>
+          <Button
+            variant="outline"
+            size="icon-sm"
+            onClick={() => setDay((d) => addDaysISO(d, 1))}
+            aria-label="Next day"
+            disabled={isToday}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </Button>
+          {!isToday && (
+            <Button variant="outline" size="sm" onClick={() => setDay(todayISO())}>
+              Today
+            </Button>
+          )}
+        </div>
+        <Button onClick={() => setAddOpen(true)} className="shrink-0">
+          <Clock3 className="h-4 w-4" />
+          Add Entry
+        </Button>
+      </div>
 
       {loading ? (
-        <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="space-y-2">
-              <div className="h-5 w-48 animate-pulse rounded bg-slate-200/70 dark:bg-slate-800" />
-              <div className="h-20 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60" />
-            </div>
+            <StatSkeleton key={i} />
           ))}
-        </div>
-      ) : days.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white py-16 text-center dark:border-slate-700 dark:bg-slate-900">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:bg-slate-800">
-            <CalendarDays className="h-7 w-7 text-slate-400 dark:text-slate-500" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-              No entries for the current month
-            </p>
-            <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
-              Add your first work entry.
-            </p>
-          </div>
-          <Button onClick={() => setAddOpen(true)}>Add Work Entry</Button>
         </div>
       ) : (
-        <div className="space-y-8">
-          {days.map((day) => (
-            <section key={day.date}>
-              <div className="mb-3 flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                    {formatLongDate(day.date)}
-                    {day.date === today && (
-                      <span className="ml-2 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-                        Today
-                      </span>
-                    )}
-                  </h2>
-                  <p className="text-xs text-slate-400 dark:text-slate-500">{weekdayName(day.date)}</p>
-                </div>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                  Daily Total: {day.totalHours.toFixed(2)} hrs
-                </span>
-              </div>
-              <div className="space-y-2.5">
-                {day.entries.map((entry) => (
-                  <WorkEntryCard
-                    key={entry.id}
-                    entry={entry}
-                    onEdit={(e) => setEditing(e)}
-                    onDelete={(e) => setDeleting(e)}
-                    onDuplicate={handleDuplicate}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <StatCard icon={Clock3} label="Logged" value={totalHours} formatValue={(n) => formatDuration(n)} sub="total time" />
+          <StatCard icon={ListChecks} label="Entries" value={entries.length} display={String(entries.length)} sub="work entries" />
+          <StatCard
+            icon={Hourglass}
+            label="Remaining"
+            value={Math.max(0, remaining)}
+            formatValue={(n) => formatDuration(n)}
+            sub={`target ${formatDuration(standard)}`}
+          />
         </div>
       )}
 
-      <WorkEntryForm
+      <Card className="mt-6 p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-section-heading text-slate-900 dark:text-slate-100">
+            Daily Timeline
+          </h2>
+          {isStartOfWeek && <span className="text-xs text-slate-400">Start of week</span>}
+        </div>
+        {entries.length === 0 ? (
+          <p className="py-6 text-center text-sm text-slate-400 dark:text-slate-500">
+            No entries for this day.
+          </p>
+        ) : (
+          <VerticalTimeline entries={entries} />
+        )}
+      </Card>
+
+      <div className="mt-6">
+        <h2 className="mb-2 text-section-heading text-slate-900 dark:text-slate-100">
+          Detailed Log
+        </h2>
+        {entries.length === 0 ? (
+          <EmptyState
+            icon={Clock3}
+            title="No work logged on this day"
+            description="Add your first entry to start the log."
+            actionLabel="Add Entry"
+            onAction={() => setAddOpen(true)}
+          />
+        ) : (
+          <Card className="divide-y divide-slate-100 p-2 dark:divide-slate-800">
+            {entries.map((entry) => (
+              <EntryRow
+                key={entry.id}
+                entry={entry}
+                onEdit={(e) => setEditing(e)}
+                onDelete={(e) => setDeleting(e)}
+                onDuplicate={handleDuplicate}
+              />
+            ))}
+          </Card>
+        )}
+      </div>
+
+      <EntryDrawer
         open={addOpen}
         onOpenChange={setAddOpen}
-        defaultDate={today}
+        defaultDate={day}
         onSaved={load}
       />
 
       {editing && (
-        <WorkEntryForm
+        <EntryDrawer
           entry={editing}
           open={!!editing}
           onOpenChange={(open) => !open && setEditing(null)}

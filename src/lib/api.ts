@@ -15,12 +15,16 @@ export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
 }
 
+export const AUTH_CHANGED_EVENT = "worklog:auth-changed";
+
 export function setToken(token: string): void {
   localStorage.setItem(TOKEN_KEY, token);
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
 }
 
 export function clearToken(): void {
   localStorage.removeItem(TOKEN_KEY);
+  window.dispatchEvent(new Event(AUTH_CHANGED_EVENT));
 }
 
 export function getAuthHeader(): Record<string, string> {
@@ -167,4 +171,58 @@ export const api = {
         body: JSON.stringify({ theme }),
       }),
   },
+  import: {
+    parse: async (file: File) => {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch(`${API_BASE}/api/import/parse`, {
+        method: "POST",
+        headers: getAuthHeader(),
+        body: formData,
+      });
+      if (!res.ok) {
+        let message = "Failed to parse file";
+        try {
+          const data = await res.json();
+          if (data?.error) message = data.error;
+        } catch {
+          /* ignore */
+        }
+        throw new ApiError(message, res.status);
+      }
+      return res.json() as Promise<ImportParseResponse>;
+    },
+    commit: (rows: ImportCommitRow[]) =>
+      request<ImportCommitResponse>("/api/import/commit", {
+        method: "POST",
+        body: JSON.stringify({ rows }),
+      }),
+  },
 };
+
+export interface ImportParsedRow {
+  workDate: string;
+  description: string;
+  hours: number | null;
+  raw: string;
+}
+
+export interface ImportParseResponse {
+  rows: ImportParsedRow[];
+  detectedProject: string | null;
+  warnings: string[];
+}
+
+export interface ImportCommitRow {
+  workDate: string;
+  project: string;
+  category: string;
+  description: string;
+  hours: number;
+}
+
+export interface ImportCommitResponse {
+  created: number;
+  skippedDuplicates: number;
+  errors: { index: number; error: string }[];
+}

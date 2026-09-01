@@ -3,7 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { WorkEntryForm } from "@/components/work-entry-form";
+import { EntryDrawer } from "@/components/entry-drawer";
 
 interface PageHeaderProps {
   title: React.ReactNode;
@@ -17,20 +17,20 @@ export function PageHeader({ title, description, defaultDate, onSaved, showAdd =
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">{title}</h1>
+        <h1 className="text-page-title text-slate-900 dark:text-slate-100">{title}</h1>
         {description && (
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">{description}</p>
         )}
       </div>
       {showAdd && (
         <>
           <Button onClick={() => setOpen(true)} className="shrink-0">
             <Plus className="h-4 w-4" />
-            Add Work Entry
+            Log Work
           </Button>
-          <WorkEntryForm
+          <EntryDrawer
             open={open}
             onOpenChange={setOpen}
             defaultDate={defaultDate}

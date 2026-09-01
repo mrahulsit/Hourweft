@@ -2,63 +2,134 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, CalendarDays, LayoutDashboard, Settings } from "lucide-react";
+import {
+  ArrowLeftToLine,
+  ArrowRightToLine,
+  CalendarDays,
+  Clock3,
+  LayoutDashboard,
+  Settings,
+  UploadCloud,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import { ProfileMenu } from "@/components/profile-menu";
+import { useSidebar } from "@/components/layout/sidebar-context";
+import { Tooltip } from "@/components/ui/tooltip";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/daily", label: "Daily Log", icon: CalendarDays },
-  { href: "/timesheet", label: "Timesheet", icon: Clock },
+const PRIMARY_NAV = [
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/daily", label: "Daily Work", icon: CalendarDays },
+  { href: "/timesheet", label: "Timesheet", icon: Clock3 },
+];
+
+const SECONDARY_NAV = [
+  { href: "/import", label: "Import", icon: UploadCloud },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { collapsed, toggle } = useSidebar();
+
+  const renderItem = (item: { href: string; label: string; icon: React.ComponentType<{ className?: string }> }) => {
+    const active = pathname === item.href;
+
+    const link = (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-label={item.label}
+        className={cn(
+          "group relative flex items-center rounded-lg text-sm transition-colors",
+          collapsed ? "mx-auto h-10 w-10 justify-center" : "gap-2.5 px-3 py-2",
+          active
+            ? "bg-brand-50 font-semibold text-brand-700 dark:bg-brand-500/15 dark:text-brand-300"
+            : "font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        )}
+      >
+        <item.icon
+          className={cn(
+            "h-[18px] w-[18px] shrink-0 transition-colors",
+            active
+              ? "text-brand-600 dark:text-brand-400"
+              : "text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300"
+          )}
+        />
+        {!collapsed && item.label}
+      </Link>
+    );
+
+    if (collapsed) {
+      return (
+        <Tooltip key={item.href} content={item.label} side="right">
+          {link}
+        </Tooltip>
+      );
+    }
+
+    return link;
+  };
 
   return (
-    <aside className="fixed inset-y-0 hidden w-60 flex-col border-r border-slate-200/80 bg-white dark:border-slate-800 dark:bg-slate-900 md:flex">
-      <div className="flex h-16 items-center gap-2.5 border-b border-slate-200/80 px-6 dark:border-slate-800">
-        <Logo size={36} className="rounded-xl" />
-        <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          WorkLog
-        </span>
+    <aside
+      className={cn(
+        "fixed inset-y-0 z-50 hidden flex-col border-r border-slate-200 bg-white transition-[width] duration-200 dark:border-slate-800 dark:bg-slate-900 md:flex",
+        collapsed ? "w-[72px]" : "w-[268px]"
+      )}
+    >
+      <div
+        className={cn(
+          "flex h-16 shrink-0 items-center border-b border-slate-100 dark:border-slate-800",
+          collapsed ? "justify-center px-2" : "gap-2.5 px-4"
+        )}
+      >
+        {collapsed ? (
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            className="group relative flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+          >
+            <Logo size={28} className="rounded-lg transition-opacity group-hover:opacity-0" />
+            <ArrowRightToLine className="absolute h-[18px] w-[18px] opacity-0 transition-opacity group-hover:opacity-100" />
+          </button>
+        ) : (
+          <>
+            <Logo size={32} className="rounded-lg" />
+            <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
+              WorkLog
+            </span>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              className="ml-auto flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+            >
+              <ArrowLeftToLine className="h-[18px] w-[18px]" />
+            </button>
+          </>
+        )}
       </div>
 
-      <nav className="flex-1 space-y-1 p-3">
-        {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
-                active
-                  ? "bg-gradient-to-r from-indigo-50 to-violet-50 text-indigo-700 dark:from-indigo-500/20 dark:to-violet-500/10 dark:text-indigo-300"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-              )}
-            >
-              {active && (
-                <span className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-indigo-600" />
-              )}
-              <item.icon
-                className={cn(
-                  "h-[18px] w-[18px] transition-colors",
-                  active
-                    ? "text-indigo-600 dark:text-indigo-400"
-                    : "text-slate-400 group-hover:text-slate-600 dark:text-slate-500 dark:group-hover:text-slate-300"
-                )}
-              />
-              {item.label}
-            </Link>
-          );
-        })}
+      <nav className={cn("flex-1 overflow-y-auto py-3", collapsed ? "px-1" : "px-3")}>
+        <div className="space-y-1">
+          {PRIMARY_NAV.map(renderItem)}
+        </div>
+        <div className={cn("my-3 bg-slate-200 dark:bg-slate-800", collapsed ? "mx-auto h-px w-6" : "h-px")} />
+        <div className="space-y-1">{SECONDARY_NAV.map(renderItem)}</div>
       </nav>
 
-      <div className="border-t border-slate-200/80 p-3 dark:border-slate-800">
-        <ProfileMenu />
+      <div className={cn("border-t border-slate-200 dark:border-slate-800", collapsed ? "p-2" : "p-2")}>
+        {collapsed ? (
+          <div className="flex justify-center">
+            <ProfileMenu collapsed />
+          </div>
+        ) : (
+          <ProfileMenu />
+        )}
       </div>
     </aside>
   );

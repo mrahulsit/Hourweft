@@ -9,6 +9,7 @@ import {
   weekdayName,
   type WorkEntry,
 } from "@/lib/constants";
+import { formatDuration } from "@/lib/format";
 
 interface DayBucket {
   date: string;
@@ -43,44 +44,41 @@ export function WeeklyChart({ entries }: { entries: WorkEntry[] }) {
   const total = days.reduce((sum, d) => sum + d.hours, 0);
 
   return (
-    <div className="p-5">
+    <div>
       <div className="mb-5 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 shadow-sm">
-            <TrendingUp className="h-4 w-4 text-white" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-500/15">
+            <TrendingUp className="h-4 w-4 text-brand-600 dark:text-brand-400" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Last 7 days
+            <h3 className="text-section-heading text-slate-900 dark:text-slate-100">
+              Weekly Activity
             </h3>
-            <p className="text-xs text-slate-400 dark:text-slate-500">
-              Hours logged per day
+            <p className="text-tabular text-meta text-slate-400 dark:text-slate-500">
+              {formatDuration(total)} logged this week
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-indigo-50 px-3 py-1 text-sm font-bold text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
-          {total.toFixed(1)}h total
+        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+          Target 40h
         </span>
       </div>
 
       <div className="flex h-36 items-end gap-2 sm:gap-3">
         {days.map((day) => {
-          const pct = Math.max(day.hours === 0 ? 0 : 8, (day.hours / max) * 100);
+          const pct = day.hours === 0 ? 0 : Math.max(10, (day.hours / max) * 100);
           return (
             <div
               key={day.date}
               className="group flex flex-1 flex-col items-center gap-2"
-              title={`${day.full}: ${day.hours.toFixed(1)}h`}
+              title={`${day.full}: ${formatDuration(day.hours)}`}
             >
-              <div className="flex w-full flex-1 items-end">
+              <div className="flex w-full flex-1 items-end rounded-t-md bg-slate-100 dark:bg-slate-800/60">
                 <div
                   className={cn(
                     "w-full rounded-t-md transition-all duration-500",
-                    day.isToday
-                      ? "bg-gradient-to-t from-indigo-600 to-violet-500 shadow-[0_4px_12px_-4px_rgba(99,102,241,0.5)]"
-                      : day.hours > 0
-                        ? "bg-gradient-to-t from-indigo-400 to-violet-400 opacity-80 group-hover:opacity-100 dark:from-indigo-500 dark:to-violet-500"
-                        : "bg-slate-200/60 dark:bg-slate-800"
+                    day.isToday && "bg-brand-600 group-hover:brightness-110",
+                    !day.isToday && day.hours > 0 && "bg-brand-300 group-hover:bg-brand-400 dark:bg-brand-500/70"
                   )}
                   style={{ height: `${pct}%` }}
                 />
@@ -88,9 +86,7 @@ export function WeeklyChart({ entries }: { entries: WorkEntry[] }) {
               <span
                 className={cn(
                   "text-[10px] font-semibold uppercase tracking-wide",
-                  day.isToday
-                    ? "text-indigo-600 dark:text-indigo-400"
-                    : "text-slate-400 dark:text-slate-500"
+                  day.isToday ? "text-brand-600 dark:text-brand-400" : "text-slate-400 dark:text-slate-500"
                 )}
               >
                 {day.label}

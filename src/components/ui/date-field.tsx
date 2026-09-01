@@ -33,8 +33,8 @@ export function DateField({ id, value, onChange, disabled, invalid }: DateFieldP
           id={id}
           disabled={disabled}
           className={cn(
-            "flex h-9 w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-sm shadow-sm transition-colors",
-            "hover:border-slate-300 focus-visible:border-indigo-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40",
+            "flex h-10 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-sm shadow-sm transition-colors",
+            "hover:border-slate-400 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/20",
             "disabled:cursor-not-allowed disabled:opacity-50",
             "dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100 dark:hover:border-slate-600",
             invalid &&

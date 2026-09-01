@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import NextImage from "next/image";
@@ -15,6 +15,7 @@ import { Logo } from "@/components/logo";
 import { cn } from "@/lib/utils";
 import { api, setToken } from "@/lib/api";
 import { compressImage } from "@/lib/image";
+import { useTheme } from "@/lib/theme";
 
 const SECURITY_QUESTIONS = [
   "What was the name of your first pet?",
@@ -47,9 +48,23 @@ function errorMessage(err: unknown): string {
 
 export default function AuthPage() {
   const router = useRouter();
+  const { reapply } = useTheme();
   const [mode, setMode] = useState<Mode>("signin");
   const [serverError, setServerError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const observer = new MutationObserver(() => {
+      if (root.classList.contains("dark")) root.classList.remove("dark");
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    root.classList.remove("dark");
+    return () => {
+      observer.disconnect();
+      reapply();
+    };
+  }, [reapply]);
 
   const [avatar, setAvatar] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -110,44 +125,41 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 py-10">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-indigo-950/40 ring-1 ring-white/10 dark:bg-slate-900 lg:grid-cols-2">
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
+      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-indigo-950/40 ring-1 ring-white/10 lg:grid-cols-2">
         {/* Brand panel */}
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-indigo-600 via-indigo-500 to-violet-600 p-10 lg:flex">
-          <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-violet-400/20 blur-2xl" />
+          <div className="relative flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 p-10 lg:flex">
+            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-cyan-400/20 blur-2xl" />
 
-          <div className="relative flex items-center gap-3">
-            <Logo size={52} white className="rounded-2xl" />
-            <span className="text-2xl font-bold tracking-tight text-white">WorkLog</span>
-          </div>
+            <div className="relative flex items-center gap-3">
+              <Logo size={52} white className="rounded-2xl" />
+              <span className="text-2xl font-bold tracking-tight text-white">WorkLog</span>
+            </div>
 
-          <div className="relative space-y-4">
-            <h1 className="text-3xl font-bold leading-tight text-white">
-              Track your work,
-              <br />
-              effortlessly.
-            </h1>
-            <p className="max-w-xs text-sm leading-relaxed text-indigo-100">
-              Log your daily work, review monthly timesheets, and export to Excel or PDF — all
-              in one simple, beautiful place.
-            </p>
-          </div>
+            <div className="relative space-y-5">
+              <h1 className="text-3xl font-bold leading-tight text-white">
+                Track your work,
+                <br />
+                effortlessly.
+              </h1>
+              <p className="max-w-xs text-sm leading-relaxed text-blue-50">
+                Log your daily work, review monthly timesheets and export everything when you
+                need it.
+              </p>
+            </div>
 
-          <div className="relative">
-            <p className="text-sm font-semibold text-white">Your workday, organised.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {["Daily logging", "Monthly review", "PDF & Excel export"].map((feature) => (
-                <span
-                  key={feature}
-                  className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-indigo-50 backdrop-blur"
-                >
-                  {feature}
-                </span>
+            <div className="relative space-y-2">
+              {["Daily logging", "Monthly review", "Easy Export"].map((feature) => (
+                <div key={feature} className="flex items-center gap-2.5">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white/20">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-white" />
+                  </span>
+                  <span className="text-sm font-medium text-blue-50">{feature}</span>
+                </div>
               ))}
             </div>
           </div>
-        </div>
 
         {/* Form panel */}
         <div className="flex flex-col justify-center p-8 sm:p-12">
@@ -156,7 +168,7 @@ export default function AuthPage() {
             <h1 className="text-3xl font-bold text-white">WorkLog</h1>
           </div>
 
-          <div className="mb-8 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+          <div className="mb-8 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
             {(["signin", "register"] as const).map((m) => (
               <button
                 key={m}
@@ -170,8 +182,8 @@ export default function AuthPage() {
                 className={cn(
                   "flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-all",
                   mode === m
-                    ? "bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white"
-                    : "text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-500 hover:text-slate-700"
                 )}
               >
                 {m === "signin" ? <KeyRound className="h-4 w-4" /> : <UserPlus className="h-4 w-4" />}
@@ -181,7 +193,7 @@ export default function AuthPage() {
           </div>
 
           {serverError && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
               {serverError}
             </div>
           )}
@@ -211,7 +223,7 @@ export default function AuthPage() {
             <ForgotPasswordForm onDone={() => setMode("signin")} />
           )}
 
-          <p className="mt-6 text-center text-xs text-slate-400 dark:text-slate-500">
+          <p className="mt-6 text-center text-xs text-slate-400">
             Your timesheets stay organised and accessible across your workspace.
           </p>
         </div>
@@ -231,7 +243,7 @@ function Field({
 }) {
   return (
     <div className="space-y-2.5">
-      <Label className="text-[13px] font-semibold text-slate-700 dark:text-slate-300">{label}</Label>
+      <Label className="text-[13px] font-semibold text-slate-700">{label}</Label>
       {children}
       {hint}
     </div>
@@ -262,10 +274,10 @@ function SignInForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
           Welcome back
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Sign in to continue to your workspace.
         </p>
       </div>
@@ -300,7 +312,7 @@ function SignInForm({
           <button
             type="button"
             onClick={onTogglePassword}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-300"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -312,7 +324,7 @@ function SignInForm({
       <button
         type="button"
         onClick={onForgot}
-        className="block text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300"
+        className="block text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700"
       >
         Forgot password?
       </button>
@@ -354,16 +366,16 @@ function RegisterForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
           Create your account
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-slate-500">
           Start logging your work in under a minute.
         </p>
       </div>
 
       <div className="flex items-center gap-4">
-        <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white ring-2 ring-white shadow-sm dark:ring-slate-700">
+        <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-indigo-500 to-violet-600 text-white ring-2 ring-white shadow-sm">
           {avatar ? (
             <NextImage
               src={avatar}
@@ -388,7 +400,7 @@ function RegisterForm({
               </Button>
             )}
           </div>
-          <p className="text-xs text-slate-400 dark:text-slate-500">
+          <p className="text-xs text-slate-400">
             PNG or JPG · optional
           </p>
           <input
@@ -446,7 +458,7 @@ function RegisterForm({
           <button
             type="button"
             onClick={onTogglePassword}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600 dark:hover:text-slate-300"
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition-colors hover:text-slate-600"
             aria-label={showPassword ? "Hide password" : "Show password"}
           >
             {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -474,7 +486,7 @@ function RegisterForm({
         )}
       </Field>
 
-      <Field label="Security answer" hint={<p className="text-xs text-slate-400 dark:text-slate-500">You will use this to reset your password if you ever forget it.</p>}>
+      <Field label="Security answer" hint={<p className="text-xs text-slate-400">You will use this to reset your password if you ever forget it.</p>}>
         <Input
           type="text"
           autoComplete="off"
@@ -588,20 +600,20 @@ function ForgotPasswordForm({ onDone }: { onDone: () => void }) {
       noValidate
     >
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
           {heading}
         </h2>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{sub}</p>
+        <p className="mt-1 text-sm text-slate-500">{sub}</p>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
           {error}
         </div>
       )}
 
       {step !== "done" && (
-        <ol className="flex items-center gap-1.5 text-xs font-medium text-slate-300 dark:text-slate-600">
+        <ol className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
           {(["email", "answer", "reset"] as const).map((s, i) => {
             const currentIdx = (["email", "answer", "reset"] as const).indexOf(step);
             return (
@@ -612,13 +624,13 @@ function ForgotPasswordForm({ onDone }: { onDone: () => void }) {
                     currentIdx === i
                       ? "bg-indigo-600 text-white"
                       : currentIdx > i
-                        ? "bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300"
-                        : "bg-slate-100 dark:bg-slate-800"
+                        ? "bg-indigo-100 text-indigo-600"
+                        : "bg-slate-100"
                   )}
                 >
                   {i + 1}
                 </span>
-                {i < 2 && <span className="h-px w-6 bg-slate-200 dark:bg-slate-700" />}
+                {i < 2 && <span className="h-px w-6 bg-slate-200" />}
               </li>
             );
           })}
@@ -688,9 +700,9 @@ function ForgotPasswordForm({ onDone }: { onDone: () => void }) {
 
       {step === "done" ? (
         <div className="space-y-4">
-          <div className="flex flex-col items-center gap-3 rounded-2xl bg-emerald-50 px-6 py-8 text-center dark:bg-emerald-500/10">
+          <div className="flex flex-col items-center gap-3 rounded-2xl bg-emerald-50 px-6 py-8 text-center">
             <CheckCircle2 className="h-10 w-10 text-emerald-500" />
-            <p className="text-sm text-emerald-700 dark:text-emerald-300">
+            <p className="text-sm text-emerald-700">
               You can now sign in with your new password.
             </p>
           </div>
