@@ -9,12 +9,14 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   logout: () => void;
+  updateUser: (patch: Partial<AuthUser>) => void;
 }
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
   loading: true,
   logout: () => {},
+  updateUser: () => {},
 });
 
 export function useAuth() {
@@ -64,6 +66,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.replace("/login");
   };
 
+  const updateUser = (patch: Partial<AuthUser>) => {
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  };
+
   if (pathname === "/login") {
     return <>{children}</>;
   }
@@ -82,6 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   if (!user) return null;
 
   return (
-    <AuthContext.Provider value={{ user, loading, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ user, loading, logout, updateUser }}>
+      {children}
+    </AuthContext.Provider>
   );
 }

@@ -111,6 +111,16 @@ export const api = {
         method: "PUT",
         body: JSON.stringify({ image }),
       }),
+    updateProfile: (data: { name?: string; image?: string | null }) =>
+      request<{ user: AuthUser }>("/api/auth/me", {
+        method: "PUT",
+        body: JSON.stringify(data),
+      }),
+    changePassword: (currentPassword: string, newPassword: string) =>
+      request<{ success: boolean }>("/api/auth/password", {
+        method: "PUT",
+        body: JSON.stringify({ currentPassword, newPassword }),
+      }),
     me: () => request<{ user: AuthUser }>("/api/auth/me"),
   },
   entries: {

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { DateField } from "@/components/ui/date-field";
 import { api } from "@/lib/api";
 import { CATEGORIES, todayISO } from "@/lib/constants";
 import type { WorkEntry } from "@/lib/constants";
@@ -70,11 +71,14 @@ export function WorkEntryForm({
     handleSubmit,
     reset,
     setValue,
+    control,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues,
   });
+
+  const workDate = useWatch({ control, name: "workDate" });
 
   useEffect(() => {
     if (open) reset(defaultValues);
@@ -132,11 +136,13 @@ export function WorkEntryForm({
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="workDate">Date</Label>
-              <Input
+              <DateField
                 id="workDate"
-                type="date"
-                {...register("workDate")}
-                aria-invalid={!!errors.workDate}
+                value={workDate}
+                invalid={!!errors.workDate}
+                onChange={(iso) =>
+                  setValue("workDate", iso, { shouldValidate: true, shouldDirty: true })
+                }
               />
               {errors.workDate && (
                 <p className="text-sm text-red-500">{errors.workDate.message}</p>
@@ -161,24 +167,41 @@ export function WorkEntryForm({
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="project">Project</Label>
-            <Input
-              id="project"
-              {...register("project")}
-              onChange={(e) => handleProjectChange(e.target.value)}
-              placeholder="e.g. Aptus Website"
-              list="project-suggestions"
-              aria-autocomplete="list"
-            />
-            <datalist id="project-suggestions">
-              {projectSuggestions.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
-            {errors.project && (
-              <p className="text-sm text-red-500">{errors.project.message}</p>
-            )}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="space-y-2">
+              <Label htmlFor="project">Project</Label>
+              <Input
+                id="project"
+                {...register("project")}
+                onChange={(e) => handleProjectChange(e.target.value)}
+                placeholder="e.g. Aptus Website"
+                list="project-suggestions"
+                aria-autocomplete="list"
+              />
+              <datalist id="project-suggestions">
+                {projectSuggestions.map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
+              {errors.project && (
+                <p className="text-sm text-red-500">{errors.project.message}</p>
+              )}
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="hours">Hours Spent</Label>
+              <Input
+                id="hours"
+                type="number"
+                step="0.5"
+                min="0.1"
+                max="24"
+                {...register("hours")}
+                aria-invalid={!!errors.hours}
+              />
+              {errors.hours && (
+                <p className="text-sm text-red-500">{errors.hours.message}</p>
+              )}
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -192,22 +215,6 @@ export function WorkEntryForm({
             />
             {errors.description && (
               <p className="text-sm text-red-500">{errors.description.message}</p>
-            )}
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="hours">Hours Spent</Label>
-            <Input
-              id="hours"
-              type="number"
-              step="0.5"
-              min="0.1"
-              max="24"
-              {...register("hours")}
-              aria-invalid={!!errors.hours}
-            />
-            {errors.hours && (
-              <p className="text-sm text-red-500">{errors.hours.message}</p>
             )}
           </div>
 

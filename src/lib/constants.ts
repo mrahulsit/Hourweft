@@ -53,6 +53,8 @@ export interface AuthUser {
   email: string;
   name: string | null;
   image: string | null;
+  securityQuestion?: string | null;
+  createdAt?: string | null;
 }
 
 export interface User {
