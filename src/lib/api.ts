@@ -74,6 +74,11 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export const api = {
   auth: {
+    login: (email: string, password: string) =>
+      request<{ token: string; user: AuthUser }>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email, password }),
+      }),
     me: () => request<{ user: AuthUser }>("/api/auth/me"),
   },
   entries: {
@@ -115,5 +120,3 @@ export const api = {
       }),
   },
 };
-
-export const googleAuthUrl = `${API_BASE}/api/auth/google`;

@@ -28,9 +28,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
-    // The /auth/callback page handles the OAuth token itself.
-    if (pathname === "/auth/callback") return;
-
     Promise.resolve().then(() => {
       const token = getToken();
       if (!token) {
@@ -46,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .then(({ user }) => {
           setUser(user);
           setLoading(false);
-          if (pathname === "/login" || pathname === "/auth/callback") {
+          if (pathname === "/login") {
             router.replace("/");
           }
         })
@@ -67,7 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.replace("/login");
   };
 
-  if (pathname === "/login" || pathname === "/auth/callback") {
+  if (pathname === "/login") {
     return <>{children}</>;
   }
 

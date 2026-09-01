@@ -22,7 +22,7 @@ npm run dev                  # http://localhost:3000
 
 | Route | Description |
 | --- | --- |
-| `/login` | Google sign-in |
+| `/login` | Sign in |
 | `/` | Dashboard (month stats, missing weekdays, today's entries) |
 | `/daily` | Daily log grouped by date |
 | `/timesheet` | Monthly timesheet with Excel/PDF export |
