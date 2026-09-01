@@ -1,9 +1,19 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
+import { api, getToken } from "@/lib/api";
+import type { ThemePreference } from "@/lib/constants";
 
-export type Theme = "light" | "dark";
-export type ThemePreference = Theme | "system";
+export type { ThemePreference };
+
+type Theme = "light" | "dark";
 
 interface ThemeContextValue {
   theme: ThemePreference;
@@ -23,69 +33,89 @@ export function useTheme() {
   return useContext(ThemeContext);
 }
 
-const STORAGE_KEY = "worklog_theme";
-
 function systemTheme(): Theme {
   if (typeof window === "undefined") return "light";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function storedTheme(): ThemePreference {
-  if (typeof window === "undefined") return "system";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === "dark" || stored === "light" || stored === "system") return stored;
-  return "system";
 }
 
 function apply(theme: Theme) {
   document.documentElement.classList.toggle("dark", theme === "dark");
 }
 
+function normalize(pref: string | null | undefined): ThemePreference {
+  if (pref === "light" || pref === "dark" || pref === "system") return pref;
+  return "system";
+}
+
+const STORAGE_KEY = "worklog_theme";
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemePreference>("system");
   const [resolvedTheme, setResolvedTheme] = useState<Theme>("light");
+  const [session, setSession] = useState(0);
 
-  useEffect(() => {
-    Promise.resolve().then(() => {
-      const stored = storedTheme();
-      const resolved = stored === "system" ? systemTheme() : stored;
-      setThemeState(stored);
-      setResolvedTheme(resolved);
-      apply(resolved);
-    });
-  }, []);
-
-  const setTheme = (t: ThemePreference) => {
-    setThemeState(t);
-    const resolved = t === "system" ? systemTheme() : t;
+  const resolve = useCallback((pref: ThemePreference) => {
+    const resolved = pref === "system" ? systemTheme() : pref;
     setResolvedTheme(resolved);
     apply(resolved);
-    window.localStorage.setItem(STORAGE_KEY, t);
-  };
+  }, []);
 
-  const toggle = () => {
+  const setTheme = useCallback(
+    (t: ThemePreference) => {
+      setThemeState(t);
+      resolve(t);
+      window.localStorage.setItem(STORAGE_KEY, t);
+      if (getToken()) {
+        void api.settings.setTheme(t).catch(() => {});
+      }
+    },
+    [resolve]
+  );
+
+  const toggle = useCallback(() => {
     const next: Theme = resolvedTheme === "dark" ? "light" : "dark";
     setTheme(next);
-  };
+  }, [resolvedTheme, setTheme]);
+
+  const loadFromServer = useCallback(() => {
+    if (!getToken()) return;
+    void api.settings
+      .get()
+      .then(({ settings }) => {
+        const pref = normalize(settings.theme);
+        setThemeState(pref);
+        resolve(pref);
+        window.localStorage.setItem(STORAGE_KEY, pref);
+      })
+      .catch(() => {});
+  }, [resolve]);
+
+  useEffect(() => {
+    loadFromServer();
+  }, [session, loadFromServer]);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = () => {
-      if (theme === "system") {
-        const resolved = systemTheme();
-        setResolvedTheme(resolved);
-        apply(resolved);
-      }
+      if (theme === "system") resolve("system");
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
-  }, [theme]);
+  }, [theme, resolve]);
+
+  useEffect(() => {
+    const sync = (e: StorageEvent) => {
+      if (e.key === "worklog_token") setSession((s) => s + 1);
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
 
   return (
     <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme, toggle }}>
       <script
         dangerouslySetInnerHTML={{
-          __html: `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}');var d=t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();`,
+          __html: `(function(){try{var t=localStorage.getItem('worklog_theme');if(t==='light'){document.documentElement.classList.remove('dark');}else if(t==='dark'){document.documentElement.classList.add('dark');}else{var m=window.matchMedia('(prefers-color-scheme: dark)');if(m.matches){document.documentElement.classList.add('dark');}}window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(e){var t=localStorage.getItem('worklog_theme');if(t!=='light'&&t!=='dark'){if(e.matches){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}});}catch(err){}})();`,
         }}
       />
       {children}

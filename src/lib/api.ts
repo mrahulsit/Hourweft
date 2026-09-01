@@ -2,6 +2,7 @@ import type {
   AuthUser,
   DashboardStats,
   MonthEntriesResponse,
+  ThemePreference,
   UserSettings,
   WorkEntry,
 } from "./constants";
@@ -159,6 +160,11 @@ export const api = {
       request<{ settings: UserSettings }>("/api/settings", {
         method: "PUT",
         body: JSON.stringify(data),
+      }),
+    setTheme: (theme: ThemePreference) =>
+      request<{ settings: UserSettings }>("/api/settings", {
+        method: "PUT",
+        body: JSON.stringify({ theme }),
       }),
   },
 };

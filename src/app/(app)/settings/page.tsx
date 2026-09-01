@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { api } from "@/lib/api";
+import { useTheme } from "@/lib/theme";
 import { DEFAULT_TIMEZONE } from "@/lib/constants";
 
 const settingsSchema = z.object({
@@ -22,6 +23,7 @@ const settingsSchema = z.object({
     .number({ invalid_type_error: "Must be a number" })
     .min(0.1, "Must be greater than 0")
     .max(24, "Must be at most 24"),
+  theme: z.enum(["light", "dark", "system"]),
 });
 
 type SettingsFormValues = z.infer<typeof settingsSchema>;
@@ -30,6 +32,7 @@ export default function SettingsPage() {
   const [timezones, setTimezones] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const { setTheme } = useTheme();
 
   const {
     register,
@@ -43,6 +46,7 @@ export default function SettingsPage() {
       defaultProject: "",
       timezone: DEFAULT_TIMEZONE,
       standardHours: 8,
+      theme: "system",
     },
   });
 
@@ -55,6 +59,7 @@ export default function SettingsPage() {
           defaultProject: settings.defaultProject,
           timezone: settings.timezone,
           standardHours: settings.standardHours,
+          theme: settings.theme,
         });
         setTimezones(timezones);
       })
@@ -66,6 +71,7 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       await api.settings.update(values);
+      setTheme(values.theme);
       toast.success("Settings saved");
     } catch (err) {
       console.error(err);
@@ -145,6 +151,18 @@ export default function SettingsPage() {
                 />
                 {errors.standardHours && (
                   <p className="text-sm text-red-500">{errors.standardHours.message}</p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="theme">Appearance</Label>
+                <Select id="theme" {...register("theme")}>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                  <option value="system">System</option>
+                </Select>
+                {errors.theme && (
+                  <p className="text-sm text-red-500">{errors.theme.message}</p>
                 )}
               </div>
 

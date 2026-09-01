@@ -12,6 +12,8 @@ export const CATEGORIES = [
 
 export type Category = (typeof CATEGORIES)[number];
 
+export type ThemePreference = "light" | "dark" | "system";
+
 export interface WorkEntry {
   id: string;
   workDate: string;
@@ -46,6 +48,7 @@ export interface UserSettings {
   defaultProject: string;
   timezone: string;
   standardHours: number;
+  theme: ThemePreference;
 }
 
 export interface AuthUser {
