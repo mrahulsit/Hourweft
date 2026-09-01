@@ -11,9 +11,7 @@ export interface JwtPayload {
 }
 
 export async function generateToken(user: { id: string; email: string }): Promise<string> {
-  return jwt.sign({ userId: user.id, email: user.email } satisfies JwtPayload, JWT_SECRET, {
-    expiresIn: '7d',
-  });
+  return jwt.sign({ userId: user.id, email: user.email } satisfies JwtPayload, JWT_SECRET);
 }
 
 export async function authenticate(req: Request, res: Response, next: NextFunction) {
@@ -33,6 +31,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
       id: user.id,
       email: user.email,
       name: user.name,
+      image: user.image,
     };
     req.user = authUser;
     next();
