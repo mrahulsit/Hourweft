@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                  String         @id @default(cuid())
+  email               String         @unique
+  name                String?
+  image               String?
+  passwordHash        String?
+  securityQuestion    String?
+  securityAnswerHash  String?
+  workEntries         WorkEntry[]
+  settings            UserSettings?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+}
+
+model WorkEntry {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workDate    DateTime @db.Date
+  project     String
+  category    String
+  description String
+  hours       Decimal  @db.Decimal(5, 2)
+  startTime   String?
+  endTime     String?
+  remarks     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, workDate])
+  @@index([userId, project])
+}
+
+model UserSettings {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeName   String  @default("")
+  defaultProject String  @default("")
+  timezone       String  @default("Asia/Kolkata")
+  standardHours  Decimal @default(8) @db.Decimal(4, 2)
+  theme          String  @default("system")
+}
