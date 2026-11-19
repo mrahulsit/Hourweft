@@ -28,7 +28,7 @@ export function buildPdfBuffer(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(24);
   doc.setTextColor(37, 99, 235);
-  doc.text('WorkLog', margin, 22);
+  doc.text('Hourweft', margin, 22);
 
   doc.setFontSize(14);
   doc.setTextColor(30, 41, 59);

@@ -23,17 +23,14 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   const token = authHeader.slice(7);
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as JwtPayload;
-    const user = await prisma.user.findUnique({ where: { id: decoded.userId } });
+    const user: AuthUser | null = await prisma.user.findUnique({
+      where: { id: decoded.userId },
+      select: { id: true, email: true, name: true },
+    });
     if (!user) {
       return res.status(401).json({ error: 'Unauthorized' });
     }
-    const authUser: AuthUser = {
-      id: user.id,
-      email: user.email,
-      name: user.name,
-      image: user.image,
-    };
-    req.user = authUser;
+    req.user = user;
     next();
   } catch {
     return res.status(401).json({ error: 'Unauthorized' });

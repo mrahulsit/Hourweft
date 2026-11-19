@@ -62,7 +62,7 @@ export async function buildExcelBuffer(entries: ExcelEntryRow[]): Promise<Buffer
   const rows: GroupedDay[] = [...grouped.values()];
 
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'WorkLog';
+  wb.creator = 'Hourweft';
   wb.created = new Date();
   const ws = wb.addWorksheet('Timesheet');
 

@@ -2,7 +2,6 @@ export interface AuthUser {
   id: string;
   email: string;
   name: string | null;
-  image: string | null;
 }
 
 declare global {
@@ -14,20 +13,6 @@ declare global {
 }
 
 export {};
-
-export const CATEGORIES = [
-  'Development',
-  'UI/UX',
-  'Webflow',
-  'Design',
-  'Documentation',
-  'Meeting',
-  'Research',
-  'Testing',
-  'Other',
-] as const;
-
-export type Category = (typeof CATEGORIES)[number];
 
 export interface CreateWorkEntryInput {
   workDate: string;
@@ -41,18 +26,3 @@ export interface CreateWorkEntryInput {
 }
 
 export interface UpdateWorkEntryInput extends Partial<CreateWorkEntryInput> {}
-
-export interface DashboardStats {
-  month: string;
-  totalHours: number;
-  daysLogged: number;
-  entryCount: number;
-  missingWeekdays: string[];
-}
-
-export interface UserSettingsInput {
-  employeeName?: string;
-  defaultProject?: string;
-  timezone?: string;
-  standardHours?: number;
-}

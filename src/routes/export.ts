@@ -71,7 +71,7 @@ router.get('/excel', async (req: Request, res: Response) => {
         remarks: e.remarks,
       }))
     );
-    const filename = `worklog-${range.start.toISOString().slice(0, 10)}_${range.end.toISOString().slice(0, 10)}.xlsx`;
+    const filename = `hourweft-${range.start.toISOString().slice(0, 10)}_${range.end.toISOString().slice(0, 10)}.xlsx`;
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     return res.send(buffer);
@@ -98,7 +98,7 @@ router.get('/pdf', async (req: Request, res: Response) => {
         remarks: e.remarks,
       }))
     );
-    const filename = `worklog-${range.start.toISOString().slice(0, 10)}_${range.end.toISOString().slice(0, 10)}.pdf`;
+    const filename = `hourweft-${range.start.toISOString().slice(0, 10)}_${range.end.toISOString().slice(0, 10)}.pdf`;
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     return res.send(buffer);

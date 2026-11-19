@@ -1,10 +1,10 @@
 export const swaggerSpec = {
   openapi: '3.0.0',
   info: {
-    title: 'WorkLog API',
+    title: 'Hourweft API',
     version: '1.0.0',
     description:
-      'REST API for the WorkLog timesheet tracker. Registration, login, daily time entries, monthly timesheets, dashboard analytics and exports.',
+      'REST API for the Hourweft timesheet tracker. Registration, login, daily time entries, monthly timesheets, dashboard analytics and exports.',
   },
   servers: [{ url: '/', description: 'Current host' }],
   tags: [
@@ -396,41 +396,6 @@ export const swaggerSpec = {
           403: {
             description: 'Current password is incorrect',
             content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } },
-          },
-        },
-      },
-    },
-    '/api/auth/avatar': {
-      put: {
-        tags: ['Auth'],
-        security: [{ bearerAuth: [] }],
-        summary: 'Update the profile avatar',
-        requestBody: {
-          required: true,
-          content: {
-            'application/json': {
-              schema: {
-                type: 'object',
-                required: ['image'],
-                properties: { image: { type: 'string', nullable: true, description: 'Base64 data-URL avatar' } },
-              },
-            },
-          },
-        },
-        responses: {
-          200: {
-            description: 'Avatar updated',
-            content: {
-              'application/json': {
-                schema: {
-                  type: 'object',
-                  properties: {
-                    success: { type: 'boolean' },
-                    image: { type: 'string', nullable: true },
-                  },
-                },
-              },
-            },
           },
         },
       },

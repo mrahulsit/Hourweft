@@ -1,63 +1,31 @@
-# WorkLog Backend
+# Hourweft Backend
 
-Express REST API for **WorkLog** — a personal timesheet tracker.
-
-Stack: Express 5, Prisma ORM, Neon PostgreSQL, TypeScript, JWT auth, ExcelJS, jsPDF + AutoTable.
+TypeScript/Express REST API for Hourweft, backed by PostgreSQL and Prisma. Features include account registration, authentication, user-scoped work entries, dashboard metrics, settings, Excel/PDF imports, and report exports.
 
 ## Setup
 
-```bash
+From this folder:
+
+```powershell
 npm install
-cp .env.example .env          # fill in your values
 npm run prisma:generate
-npm run prisma:migrate:deploy # or migrate:dev during development
-npm run dev                   # http://localhost:5000
+# Configure .env from .env.example if not already configured.
+# Confirm DATABASE_URL points to the intended database.
+npm run prisma:migrate
+npm run dev
 ```
 
-## Environment variables
+Set DATABASE_URL and JWT_SECRET. PORT defaults to 5000; CORS_ORIGIN defaults to http://localhost:3000 and accepts comma-separated origins. APP_EMAIL and APP_PASSWORD are optional legacy password-migration settings, not a registration allowlist.
 
-See `.env.example`. All variables are required for full functionality:
+The development server uses nodemon and tsx. `npm run build` generates the Prisma client and compiles TypeScript; `npm start` runs dist/index.js. `npm run prisma:migrate:dev` creates/applies development migrations; `npm run prisma:migrate` deploys existing migrations.
 
-- `DATABASE_URL` — Neon PostgreSQL connection string
-- `JWT_SECRET` — secret for signing auth tokens
-- `APP_EMAIL` — the single email allowed to sign in
-- `APP_PASSWORD` — the single password allowed to sign in
-- `PORT` — server port (default `5000`)
-- `CORS_ORIGIN` — comma-separated allowed origins
+## API and data
 
-## Routes
+- Health: /api/health.
+- Swagger UI: /api-docs.
+- Public authentication flows under /api/auth; profile/password operations require authentication.
+- Protected resources: /api/entries, /api/projects, /api/dashboard, /api/settings, /api/import, /api/export.
+- Authorization header: Bearer JWT.
+- Models: User, WorkEntry, UserSettings; schema and migrations live in prisma/.
 
-| Method | Route | Description |
-| --- | --- | --- |
-| GET | `/api/health` | Health check |
-| POST | `/api/auth/login` | Sign in (email + password → JWT) |
-| GET | `/api/auth/me` | Current user |
-| GET | `/api/entries?month=&year=` | Monthly entries |
-| GET | `/api/entries/today` | Today's entries |
-| POST | `/api/entries` | Create entry |
-| PUT | `/api/entries/:id` | Update entry |
-| DELETE | `/api/entries/:id` | Delete entry |
-| POST | `/api/entries/:id/duplicate` | Duplicate entry |
-| GET | `/api/projects?q=` | Project suggestions |
-| GET | `/api/dashboard?month=&year=` | Monthly stats |
-| GET | `/api/settings` | User settings |
-| PUT | `/api/settings` | Update settings |
-| GET | `/api/export/excel?month=&year=` | Monthly Excel |
-| GET | `/api/export/pdf?month=&year=` | Monthly PDF |
-
-## Database
-
-`prisma/schema.prisma` defines `User`, `WorkEntry`, and `UserSettings`. `workDate` is a `DATE` type so it is unaffected by timezone conversions.
-
-Migrations live in `prisma/migrations/`. Apply with `npm run prisma:migrate:deploy`.
-
-## Scripts
-
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Dev server with reload |
-| `npm run build` | Compile TypeScript |
-| `npm start` | Run compiled app |
-| `npm run prisma:generate` | Generate Prisma client |
-| `npm run prisma:migrate` | Deploy migrations |
-| `npm run prisma:migrate:dev` | Create + apply dev migration |
+See [the implementation record](../docs/IMPLEMENTATION.md) for the full endpoint inventory, field validation, import/export behavior, and known limitations. See [resume highlights](../docs/RESUME.md) for a project summary.

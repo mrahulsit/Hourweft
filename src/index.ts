@@ -46,5 +46,5 @@ app.use((err: unknown, _req: express.Request, res: express.Response, _next: expr
 });
 
 app.listen(PORT, () => {
-  console.log(`WorkLog API running at http://localhost:${PORT}`);
+  console.log(`Hourweft API running at http://localhost:${PORT}`);
 });

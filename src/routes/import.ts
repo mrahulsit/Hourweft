@@ -44,7 +44,7 @@ interface ImportRowInput {
 router.post('/commit', async (req: Request, res: Response) => {
   if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
   try {
-    const body = req.body as { rows?: ImportRowInput[]; skipDuplicates?: boolean };
+    const body = req.body as { rows?: ImportRowInput[] };
     const rows = Array.isArray(body.rows) ? body.rows : [];
     if (rows.length === 0) {
       return res.status(400).json({ error: 'No rows to import' });

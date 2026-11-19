@@ -11,7 +11,9 @@ const APP_EMAIL = (process.env.APP_EMAIL || '').trim().toLowerCase();
 const APP_PASSWORD = process.env.APP_PASSWORD || '';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_IMAGE_CHARS = 2_000_000;
+// The app sends a 256px JPEG (~20-40 KB as a data URL); 300 KB leaves headroom without letting rows bloat.
+const MAX_IMAGE_CHARS = 300_000;
+const IMAGE_DATA_URL_RE = /^data:image\/(jpeg|png|webp);base64,/;
 
 function safeEqual(a: string, b: string): boolean {
   const ba = Buffer.from(String(a));
@@ -35,7 +37,7 @@ function verifyPassword(password: string, stored: string): boolean {
 
 function validateImage(image?: unknown): string | null {
   if (image === undefined || image === null || image === '') return null;
-  if (typeof image !== 'string' || !image.startsWith('data:image/')) {
+  if (typeof image !== 'string' || !IMAGE_DATA_URL_RE.test(image)) {
     throw new Error('invalid image');
   }
   if (image.length > MAX_IMAGE_CHARS) {
@@ -316,24 +318,6 @@ router.put('/password', authenticate, async (req: Request, res: Response) => {
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: 'Failed to change password' });
-  }
-});
-
-router.put('/avatar', authenticate, async (req: Request, res: Response) => {
-  if (!req.user) return res.status(401).json({ error: 'Unauthorized' });
-  try {
-    const { image } = (req.body ?? {}) as { image?: string };
-    let nextImage: string | null;
-    try {
-      nextImage = validateImage(image);
-    } catch {
-      return res.status(400).json({ error: 'Profile image is invalid or too large' });
-    }
-    await prisma.user.update({ where: { id: req.user.id }, data: { image: nextImage } });
-    return res.json({ success: true, image: nextImage });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: 'Failed to update profile image' });
   }
 });
 
