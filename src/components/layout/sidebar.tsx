@@ -8,10 +8,12 @@ import {
   CalendarDays,
   Clock3,
   LayoutDashboard,
+  Search,
   Settings,
   UploadCloud,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { openSearch } from "@/components/command-palette";
 import { Logo } from "@/components/logo";
 import { ProfileMenu } from "@/components/profile-menu";
 import { useSidebar } from "@/components/layout/sidebar-context";
@@ -74,7 +76,7 @@ export function Sidebar() {
   return (
     <aside
       className={cn(
-        "fixed inset-y-0 z-50 hidden flex-col border-r border-slate-200 bg-white transition-[width] duration-200 dark:border-slate-800 dark:bg-slate-900 md:flex",
+        "fixed inset-y-0 z-50 hidden flex-col border-r border-border bg-card transition-[width] duration-200 md:flex",
         collapsed ? "w-[72px]" : "w-[268px]"
       )}
     >
@@ -99,7 +101,7 @@ export function Sidebar() {
           <>
             <Logo size={32} className="rounded-lg" />
             <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100">
-              WorkLog
+              Hourweft
             </span>
             <button
               type="button"
@@ -115,6 +117,30 @@ export function Sidebar() {
       </div>
 
       <nav className={cn("flex-1 overflow-y-auto py-3", collapsed ? "px-1" : "px-3")}>
+        {collapsed ? (
+          <Tooltip content="Search (Ctrl K)" side="right">
+            <button
+              type="button"
+              onClick={openSearch}
+              aria-label="Search"
+              className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+            >
+              <Search className="h-[18px] w-[18px]" />
+            </button>
+          </Tooltip>
+        ) : (
+          <button
+            type="button"
+            onClick={openSearch}
+            className="mb-3 flex h-9 w-full items-center gap-2.5 rounded-lg border border-border bg-page px-3 text-sm text-ink-muted transition-colors hover:border-slate-300 hover:text-ink dark:hover:border-slate-700"
+          >
+            <Search className="h-4 w-4" />
+            <span>Search</span>
+            <kbd className="ml-auto rounded border border-border bg-card px-1.5 py-0.5 font-sans text-[11px] font-medium">
+              Ctrl K
+            </kbd>
+          </button>
+        )}
         <div className="space-y-1">
           {PRIMARY_NAV.map(renderItem)}
         </div>

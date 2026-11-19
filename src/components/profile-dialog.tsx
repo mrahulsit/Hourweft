@@ -98,7 +98,7 @@ export function ProfileDialog({
                   </Button>
                 )}
               </div>
-              <p className="text-xs text-slate-400 dark:text-slate-500">PNG or JPG · optional</p>
+              <p className="text-xs text-ink-muted">PNG or JPG · optional</p>
               <input
                 ref={fileRef}
                 type="file"

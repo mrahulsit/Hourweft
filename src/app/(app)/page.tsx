@@ -16,6 +16,7 @@ import { EntryDrawer } from "@/components/entry-drawer";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { WeeklyChart } from "@/components/dashboard/weekly-chart";
 import { TodayTimeline } from "@/components/dashboard/today-timeline";
+import { ProgressRing } from "@/components/dashboard/progress-ring";
 import { EmptyState } from "@/components/ui/empty-state";
 import { SAVED_EVENT } from "@/components/add-entry-provider";
 import { useAuth } from "@/components/auth/auth-provider";
@@ -102,13 +103,7 @@ export default function DashboardPage() {
     return total;
   }, [monthEntries]);
 
-  const workingDays = useMemo(() => {
-    if (!stats) return 0;
-    const logged = new Set(monthEntries.map((e) => e.workDate));
-    const days = new Set(logged);
-    stats.missingWeekdays.forEach((d) => days.delete(d));
-    return days.size;
-  }, [stats, monthEntries]);
+  const workingDays = useMemo(() => new Set(monthEntries.map((e) => e.workDate)).size, [monthEntries]);
 
   const monthTotal = stats?.totalHours ?? 0;
   const totalWeekdays = stats ? weekdaysInMonth(stats.month, stats.year) : 0;
@@ -197,7 +192,7 @@ export default function DashboardPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
+      <div className="mt-6 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_17rem]">
         <Card className="p-5">
           <div className="mb-2 flex items-center justify-between">
             <h2 className="text-section-heading text-slate-900 dark:text-slate-100">
@@ -207,15 +202,15 @@ export default function DashboardPage() {
               {formatDuration(todayTotal)}
             </span>
           </div>
-          <p className="mb-3 text-xs text-slate-400 dark:text-slate-500">09:00 — 18:00</p>
+          <p className="mb-3 text-xs text-ink-muted">09:00 — 18:00</p>
           {todayEntries.some((e) => e.startTime && e.endTime) ? (
             <TodayTimeline entries={todayEntries} />
           ) : (
-            <p className="py-6 text-center text-sm text-slate-400 dark:text-slate-500">
+            <p className="py-6 text-center text-sm text-ink-muted">
               Add start/end times to your entries to see them on a timeline.
             </p>
           )}
-          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-400 dark:border-slate-800 dark:text-slate-500">
+          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-ink-muted dark:border-slate-800 dark:text-slate-500">
             <span>09:00</span>
             <span>12:00</span>
             <span>15:00</span>
@@ -224,8 +219,18 @@ export default function DashboardPage() {
         </Card>
 
         <Card className="p-5">
-          <WeeklyChart entries={monthEntries} />
+          <WeeklyChart entries={monthEntries} dailyTarget={standardHours} />
         </Card>
+
+        {stats && (
+          <Card>
+            <ProgressRing
+              label="Monthly Target"
+              value={monthTotal}
+              target={standardHours * totalWeekdays}
+            />
+          </Card>
+        )}
       </div>
 
       <div className="mt-6">

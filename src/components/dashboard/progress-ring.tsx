@@ -1,6 +1,7 @@
 "use client";
 
 import { Target } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface ProgressRingProps {
   value: number;
@@ -15,19 +16,18 @@ export function ProgressRing({ value, target, label }: ProgressRingProps) {
   const safeTarget = Math.max(target, 1);
   const ratio = Math.min(1, value / safeTarget);
   const offset = C * (1 - ratio);
-  const pctText = `${Math.round(ratio * 100)}%`;
+  const isOvertime = value > safeTarget;
+  const pctText = `${Math.round((value / safeTarget) * 100)}%`;
 
   return (
     <div className="p-5">
       <div className="mb-5 flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-amber-500 to-orange-500 shadow-sm">
-          <Target className="h-4 w-4 text-white" />
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15">
+          <Target className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         </div>
         <div>
-          <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-            {label}
-          </h3>
-          <p className="text-xs text-slate-400 dark:text-slate-500">
+          <h3 className="text-sm font-semibold text-ink">{label}</h3>
+          <p className="text-xs text-ink-muted">
             {value.toFixed(1)}h of {target}h target
           </p>
         </div>
@@ -53,27 +53,30 @@ export function ProgressRing({ value, target, label }: ProgressRingProps) {
               strokeLinecap="round"
               strokeDasharray={C}
               strokeDashoffset={offset}
-              className="transition-[stroke-dashoffset] duration-700 ease-out"
-              style={{ stroke: "url(#progress-gradient)" }}
+              className={cn(
+                "transition-[stroke-dashoffset] duration-700 ease-out",
+                isOvertime ? "stroke-overtime" : "stroke-brand-600 dark:stroke-brand-500"
+              )}
             />
-            <defs>
-              <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#6366f1" />
-                <stop offset="100%" stopColor="#8b5cf6" />
-              </linearGradient>
-            </defs>
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            <span className="font-heading text-xl font-bold tracking-tight text-ink">
               {value.toFixed(0)}h
             </span>
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
+            <span
+              className={cn(
+                "text-[10px] font-semibold uppercase tracking-wide",
+                isOvertime ? "text-overtime" : "text-brand-600 dark:text-brand-400"
+              )}
+            >
               {pctText}
             </span>
           </div>
         </div>
-        <p className="mt-3 text-center text-xs text-slate-400 dark:text-slate-500">
-          Based on your standard working hours this month
+        <p className="mt-3 text-center text-xs text-ink-muted">
+          {isOvertime
+            ? `${(value - safeTarget).toFixed(1)}h overtime this month`
+            : "Based on your standard working hours this month"}
         </p>
       </div>
     </div>

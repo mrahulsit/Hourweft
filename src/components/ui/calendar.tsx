@@ -41,7 +41,7 @@ export function Calendar({ className, showOutsideDays = true, selected, onSelect
         [UI.NextMonthButton]:
           "flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-800 dark:hover:text-slate-200",
         [UI.Weekdays]: "flex",
-        [UI.Weekday]: "flex h-9 w-9 items-center justify-center text-[0.7rem] font-semibold uppercase tracking-wide text-slate-400 dark:text-slate-500",
+        [UI.Weekday]: "flex h-9 w-9 items-center justify-center text-[0.7rem] font-semibold uppercase tracking-wide text-ink-muted",
         [UI.Week]: "mt-0.5 flex w-full",
         [UI.Day]: "h-9 w-9 p-0 text-center text-sm",
         [UI.DayButton]: cn(

@@ -34,7 +34,7 @@ export function TodayTimeline({ entries }: { entries: WorkEntry[] }) {
       {[0, 1, 2, 3, 4].map((i) => (
         <div
           key={i}
-          className="absolute inset-x-0 border-t border-dashed border-slate-200 dark:border-slate-800"
+          className="absolute inset-x-0 border-t border-dashed border-border"
           style={{ top: `${(i / 4) * 100}%` }}
         />
       ))}
@@ -54,10 +54,10 @@ export function TodayTimeline({ entries }: { entries: WorkEntry[] }) {
             title={`${entry.project} · ${formatDuration(entry.hours)}`}
           >
             <div className={cn("absolute left-0 top-0 h-full w-1 rounded-l-md", style.dot)} />
-            <p className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
+            <p className="truncate text-xs font-semibold text-ink">
               {entry.project}
             </p>
-            <p className="text-tabular truncate text-[11px] text-slate-500 dark:text-slate-400">
+              <p className="text-tabular truncate text-[11px] text-ink-muted">
               {entry.startTime!} – {entry.endTime!}
             </p>
           </div>

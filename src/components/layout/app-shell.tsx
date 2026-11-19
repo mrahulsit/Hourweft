@@ -1,6 +1,7 @@
 "use client";
 
 import { AddEntryProvider } from "@/components/add-entry-provider";
+import { CommandPalette } from "@/components/command-palette";
 import { Sidebar } from "@/components/layout/sidebar";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { MobileTopBar } from "@/components/layout/mobile-top-bar";
@@ -33,6 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AddEntryProvider>
         <AppContent>{children}</AppContent>
+        <CommandPalette />
       </AddEntryProvider>
     </SidebarProvider>
   );

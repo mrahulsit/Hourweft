@@ -60,7 +60,7 @@ export function ProfileMenu({ collapsed = false }: { collapsed?: boolean }) {
                   <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                     {user?.name || user?.email}
                   </span>
-                  <span className="block truncate text-xs text-slate-400 dark:text-slate-500">
+                  <span className="block truncate text-xs text-ink-muted">
                     {user?.email}
                   </span>
                 </span>
@@ -74,7 +74,7 @@ export function ProfileMenu({ collapsed = false }: { collapsed?: boolean }) {
             <Avatar src={user?.image} name={user?.name} email={user?.email} size="sm" />
             <span className="min-w-0">
               <span className="block truncate">{user?.name || "Account"}</span>
-              <span className="block truncate text-xs font-normal text-slate-400 dark:text-slate-500">
+              <span className="block truncate text-xs font-normal text-ink-muted">
                 {user?.email}
               </span>
             </span>

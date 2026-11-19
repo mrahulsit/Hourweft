@@ -14,21 +14,6 @@ export function timeToMinutes(t: string | null | undefined): number | null {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
-export function minutesToTime(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = min % 60;
-  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-}
-
-export function durationFromTimes(start?: string | null, end?: string | null): string | null {
-  const s = timeToMinutes(start);
-  const e = timeToMinutes(end);
-  if (s === null || e === null) return null;
-  let diff = e - s;
-  if (diff <= 0) diff += 24 * 60;
-  return formatDuration(diff / 60);
-}
-
 export function formatTimeShort(t: string): string {
   const [h, m] = t.split(":").map(Number);
   const period = h >= 12 ? "PM" : "AM";
@@ -49,14 +34,14 @@ const BASE: Record<string, CategoryStyle> = {
     block: "bg-blue-500/15",
   },
   "UI/UX": {
+    chip: "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-100 dark:bg-fuchsia-500/15 dark:text-fuchsia-300 dark:ring-fuchsia-500/30",
+    dot: "bg-fuchsia-500",
+    block: "bg-fuchsia-500/15",
+  },
+  Webflow: {
     chip: "bg-cyan-50 text-cyan-700 ring-cyan-100 dark:bg-cyan-500/15 dark:text-cyan-300 dark:ring-cyan-500/30",
     dot: "bg-cyan-500",
     block: "bg-cyan-500/15",
-  },
-  Webflow: {
-    chip: "bg-sky-50 text-sky-700 ring-sky-100 dark:bg-sky-500/15 dark:text-sky-300 dark:ring-sky-500/30",
-    dot: "bg-sky-500",
-    block: "bg-sky-500/15",
   },
   Design: {
     chip: "bg-rose-50 text-rose-700 ring-rose-100 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-500/30",
@@ -64,9 +49,9 @@ const BASE: Record<string, CategoryStyle> = {
     block: "bg-rose-500/15",
   },
   Documentation: {
-    chip: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:ring-slate-600",
-    dot: "bg-slate-500",
-    block: "bg-slate-400/20",
+    chip: "bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
+    dot: "bg-amber-500",
+    block: "bg-amber-500/15",
   },
   Meeting: {
     chip: "bg-violet-50 text-violet-700 ring-violet-100 dark:bg-violet-500/15 dark:text-violet-300 dark:ring-violet-500/30",
@@ -79,9 +64,9 @@ const BASE: Record<string, CategoryStyle> = {
     block: "bg-emerald-500/15",
   },
   Testing: {
-    chip: "bg-amber-50 text-amber-700 ring-amber-100 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-500/30",
-    dot: "bg-amber-500",
-    block: "bg-amber-500/15",
+    chip: "bg-orange-50 text-orange-700 ring-orange-100 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-orange-500/30",
+    dot: "bg-orange-500",
+    block: "bg-orange-500/15",
   },
   Other: {
     chip: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-700/40 dark:text-slate-300 dark:ring-slate-600",

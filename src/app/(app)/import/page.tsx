@@ -145,7 +145,7 @@ export default function ImportPage() {
             "rounded-xl border-2 border-dashed p-12 text-center transition-colors",
             dragOver
               ? "border-brand-500 bg-brand-50 dark:border-brand-400 dark:bg-brand-500/10"
-              : "border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900"
+              : "border-slate-300 bg-card dark:border-slate-700"
           )}
         >
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-500/15">
@@ -154,7 +154,7 @@ export default function ImportPage() {
           <p className="mt-4 text-sm font-semibold text-slate-700 dark:text-slate-200">
             {parsing ? "Parsing file…" : "Drop a timesheet file here, or browse"}
           </p>
-          <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
+          <p className="mt-1 text-xs text-ink-muted">
             Supports .xlsx and .pdf exported from this app or similar monthly timesheets
           </p>
           <input
@@ -207,7 +207,7 @@ export default function ImportPage() {
                 onChange={(e) => setProject(e.target.value)}
                 placeholder="e.g. PIE"
               />
-              <p className="text-meta text-slate-400 dark:text-slate-500">
+              <p className="text-meta text-ink-muted">
                 Applied to every row in this import. You can re-categorize individual rows below.
               </p>
             </div>
@@ -249,7 +249,7 @@ export default function ImportPage() {
                         />
                         <div>
                           <p className="text-sm font-medium text-slate-700 dark:text-slate-200">{row.workDate}</p>
-                          <p className="text-meta text-slate-400 dark:text-slate-500">{formatLongDate(row.workDate)}</p>
+                          <p className="text-meta text-ink-muted">{formatLongDate(row.workDate)}</p>
                         </div>
                       </div>
 
@@ -257,7 +257,7 @@ export default function ImportPage() {
                         value={row.description}
                         onChange={(e) => updateRow(index, { description: e.target.value })}
                         rows={2}
-                        className="min-w-0 flex-1 resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100"
+                        className="min-w-0 flex-1 resize-none rounded-lg border border-slate-300 bg-card px-3 py-2 text-sm shadow-sm focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100"
                       />
 
                       <div className="flex items-center gap-2 sm:w-64 sm:shrink-0">
@@ -296,7 +296,7 @@ export default function ImportPage() {
                 </div>
               </Card>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-card px-4 py-3 dark:border-slate-800">
                 <p className="text-sm text-slate-600 dark:text-slate-300">
                   <span className="font-semibold text-slate-900 dark:text-slate-100">{includedRows.length}</span> row
                   {includedRows.length === 1 ? "" : "s"} selected · {formatDuration(totalHours)} total

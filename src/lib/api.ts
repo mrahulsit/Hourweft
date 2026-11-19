@@ -111,11 +111,6 @@ export const api = {
         method: "POST",
         body: JSON.stringify({ email, resetToken, password }),
       }),
-    updateAvatar: (image: string | null) =>
-      request<{ success: boolean; image: string | null }>("/api/auth/avatar", {
-        method: "PUT",
-        body: JSON.stringify({ image }),
-      }),
     updateProfile: (data: { name?: string; image?: string | null }) =>
       request<{ user: AuthUser }>("/api/auth/me", {
         method: "PUT",

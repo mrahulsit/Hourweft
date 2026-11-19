@@ -38,10 +38,10 @@ export function TimeSelect({ id, value, onChange, placeholder = "Select time", i
       <SelectPrimitive.Trigger
         id={id}
         className={cn(
-          "flex h-10 w-full items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm shadow-sm transition-colors",
-          "hover:border-slate-400 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/20",
+          "flex h-10 w-full items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm shadow-sm transition-colors",
+          "hover:border-slate-400 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/30",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          "dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-100",
+          "dark:bg-raised dark:hover:border-slate-600",
           invalid && "border-red-400",
           !value && "text-slate-400 dark:text-slate-500"
         )}
@@ -57,7 +57,7 @@ export function TimeSelect({ id, value, onChange, placeholder = "Select time", i
         <SelectPrimitive.Content
           position="popper"
           sideOffset={6}
-          className="z-50 max-h-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-[0_10px_30px_-6px_rgb(0_0_0/0.15)] dark:border-slate-700 dark:bg-slate-900"
+          className="z-50 max-h-72 overflow-hidden rounded-xl border border-border bg-card shadow-soft"
         >
           <SelectPrimitive.Viewport className="p-1">
             {TIMES.map((t) => (

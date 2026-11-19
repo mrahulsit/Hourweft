@@ -27,47 +27,47 @@ export function EntryRow({ entry, onEdit, onDelete, onDuplicate, showCategory = 
   const hasTime = !!entry.startTime && !!entry.endTime;
 
   return (
-    <div className={cn("group flex items-start gap-4 rounded-lg px-3 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/50", className)}>
+    <div className={cn("group flex items-start gap-4 rounded-lg px-3 py-3 transition-colors hover:bg-ink/5 dark:hover:bg-ink/8", className)}>
       <div className="relative hidden w-24 shrink-0 pt-0.5 text-right sm:block">
         {hasTime ? (
           <>
-            <span className="text-tabular block text-sm font-medium text-slate-900 dark:text-slate-100">
+            <span className="text-tabular block text-sm font-medium text-ink">
               {formatTimeShort(entry.startTime!)}
             </span>
-            <span className="text-tabular text-meta text-slate-400 dark:text-slate-500">
+            <span className="text-tabular text-meta text-ink-muted">
               {formatTimeShort(entry.endTime!)}
             </span>
           </>
         ) : (
-          <span className="mt-1 block text-xs text-slate-400 dark:text-slate-500">No time</span>
+          <span className="mt-1 block text-xs text-ink-muted">No time</span>
         )}
       </div>
 
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className={cn("h-2 w-2 shrink-0 rounded-full", style.dot)} />
-          <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <span className="truncate text-sm font-semibold text-ink">
             {entry.project}
           </span>
           {showCategory && (
-            <span className="hidden shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400 sm:inline">
+            <span className="hidden shrink-0 rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-ink-secondary sm:inline">
               {entry.category}
             </span>
           )}
           {hasTime && (
-            <span className="text-tabular text-meta text-slate-400 dark:text-slate-500 sm:hidden">
+            <span className="text-tabular text-meta text-ink-muted sm:hidden">
               {formatTimeShort(entry.startTime!)} – {formatTimeShort(entry.endTime!)}
             </span>
           )}
         </div>
-        <p className="mt-0.5 truncate text-sm text-slate-600 dark:text-slate-400">{entry.description}</p>
+        <p className="mt-0.5 truncate text-sm text-ink-secondary">{entry.description}</p>
         {entry.remarks && (
-          <p className="mt-1 truncate text-xs text-slate-400 dark:text-slate-500">{entry.remarks}</p>
+          <p className="mt-1 truncate text-xs text-ink-muted">{entry.remarks}</p>
         )}
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <span className="text-tabular text-sm font-semibold text-slate-700 dark:text-slate-200">
+        <span className="text-tabular text-sm font-semibold text-ink">
           {formatDuration(entry.hours)}
         </span>
         <DropdownMenu>
@@ -90,7 +90,7 @@ export function EntryRow({ entry, onEdit, onDelete, onDuplicate, showCategory = 
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="text-red-600 focus:text-red-600"
+              className="text-danger focus:text-danger"
               onClick={() => onDelete(entry)}
             >
               <Trash2 className="h-4 w-4" /> Delete

@@ -64,11 +64,3 @@ export function Tooltip({ children, content, side = "right" }: TooltipProps) {
     </span>
   );
 }
-
-export function TooltipTrigger({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
-}
-
-export function TooltipContent({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
-}

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { FileDown, Search } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { DateNavigator } from "@/components/ui/date-navigator";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -185,7 +186,7 @@ export default function TimesheetPage() {
     }
     const blob = await res.blob();
     const ext = type === "excel" ? "xlsx" : "pdf";
-    const filename = `worklog-${filenameSuffix}.${ext}`;
+    const filename = `hourweft-${filenameSuffix}.${ext}`;
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -223,22 +224,17 @@ export default function TimesheetPage() {
           value={view}
           onChange={setView}
         />
-        <div className="ml-auto flex items-center gap-1.5">
-          <Button variant="ghost" size="icon-sm" onClick={() => shift(-1)} aria-label="Previous period">
-            ‹
-          </Button>
-          <button onClick={() => setFocus(todayISO())} className="min-w-[9rem] text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
-            {periodLabel}
-          </button>
-          <Button variant="ghost" size="icon-sm" onClick={() => shift(1)} aria-label="Next period" disabled={isCurrent}>
-            ›
-          </Button>
-        </div>
-        {!isCurrent && (
-          <Button variant="outline" size="sm" onClick={() => setFocus(todayISO())}>
-            Today
-          </Button>
-        )}
+        <DateNavigator
+          className="ml-auto"
+          label={periodLabel}
+          onPrev={() => shift(-1)}
+          onNext={() => shift(1)}
+          onToday={() => setFocus(todayISO())}
+          isToday={isCurrent}
+          disableNext={isCurrent}
+          ariaLabelPrev="Previous period"
+          ariaLabelNext="Next period"
+        />
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -305,7 +301,7 @@ export default function TimesheetPage() {
                       <span className="w-24 text-xs font-medium text-slate-600 dark:text-slate-300">
                         {weekdayName(g.date).slice(0, 3)} {Number(g.date.slice(8, 10))}
                       </span>
-                      <span className="hidden text-xs text-slate-400 sm:inline">
+                      <span className="hidden text-xs text-ink-muted sm:inline">
                         {g.entries.map((e) => e.project).join(", ")}
                       </span>
                     </div>
@@ -339,7 +335,7 @@ export default function TimesheetPage() {
 function CompactMetric({ label, value }: { label: string; value: string }) {
   return (
     <Card className="p-4">
-      <p className="text-card-label text-slate-400 dark:text-slate-500">{label}</p>
+      <p className="text-card-label text-ink-muted">{label}</p>
       <p className="text-card-metric mt-1 text-slate-900 dark:text-slate-100">{value}</p>
     </Card>
   );
@@ -374,19 +370,19 @@ function DayGroups({ groups }: { groups: { date: string; entries: WorkEntry[]; t
                       <span className="text-tabular block text-sm font-medium text-slate-900 dark:text-slate-100">
                         {formatTimeShort(entry.startTime)}
                       </span>
-                      <span className="text-tabular text-meta text-slate-400 dark:text-slate-500">
+                      <span className="text-tabular text-meta text-ink-muted">
                         {formatTimeShort(entry.endTime)}
                       </span>
                     </>
                   ) : (
-                    <span className="text-xs text-slate-400">—</span>
+                    <span className="text-xs text-ink-muted">—</span>
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className={cn("h-2 w-2 shrink-0 rounded-full", categoryStyle(entry.category).dot)} />
                     <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{entry.project}</span>
-                    <span className="truncate text-xs text-slate-400">{entry.category}</span>
+                    <span className="truncate text-xs text-ink-muted">{entry.category}</span>
                   </div>
                   <p className="truncate text-sm text-slate-600 dark:text-slate-400">{entry.description}</p>
                 </div>
@@ -417,7 +413,7 @@ function WeeklySheet({ entries, focus }: { entries: WorkEntry[]; focus: string }
             const dayTotal = entries.filter((e) => e.workDate === d).reduce((s, e) => s + e.hours, 0);
             return (
               <div key={d} className="text-center">
-                <p className="text-[10px] font-semibold uppercase text-slate-400">{dayLabels[i]}</p>
+                <p className="text-[10px] font-semibold uppercase text-ink-muted">{dayLabels[i]}</p>
                 <p className="text-tabular text-xs font-semibold text-slate-700 dark:text-slate-200">{Number(d.slice(8, 10))}</p>
                 <p className="text-tabular text-[10px] font-medium text-slate-500">{formatDuration(dayTotal)}</p>
               </div>
@@ -444,7 +440,7 @@ function FragmentRow({ h, start, entries }: { h: number; start: string; entries:
 
   return (
     <>
-      <div className="flex items-start justify-end pr-2 text-[11px] text-slate-400">{String(h).padStart(2, "0")}</div>
+      <div className="flex items-start justify-end pr-2 text-[11px] text-ink-muted">{String(h).padStart(2, "0")}</div>
       {[0, 1, 2, 3, 4, 5, 6].map((i) => {
         const day = addDaysISO(start, i);
         const entry = rowEntry(day);

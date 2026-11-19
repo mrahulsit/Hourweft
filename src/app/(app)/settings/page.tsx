@@ -135,7 +135,7 @@ export default function SettingsPage() {
     return (
       <div className="space-y-4">
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-32 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900" />
+          <div key={i} className="h-32 animate-pulse rounded-xl border border-slate-200 bg-card dark:border-slate-800" />
         ))}
       </div>
     );
@@ -184,7 +184,7 @@ export default function SettingsPage() {
             </SettingRow>
           </SectionCard>
 
-          <SectionCard icon={Sun} title="Appearance" description="Choose how WorkLog looks.">
+          <SectionCard icon={Sun} title="Appearance" description="Choose how Hourweft looks.">
             <SettingRow label="Theme">
               <SegmentedControl<ThemePreference>
                 options={[

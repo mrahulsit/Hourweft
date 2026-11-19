@@ -23,7 +23,7 @@ export function VerticalTimeline({ entries }: { entries: WorkEntry[] }) {
     <ol className="space-y-5">
       {groups.map(([hour, group]) => (
         <li key={hour} className="relative pl-5">
-          <span className="text-tabular absolute left-0 top-0.5 text-xs font-semibold text-slate-400 dark:text-slate-500">
+          <span className="text-tabular absolute left-0 top-0.5 text-xs font-semibold text-ink-muted">
             {hour}
           </span>
           <span className={cn(
@@ -36,7 +36,7 @@ export function VerticalTimeline({ entries }: { entries: WorkEntry[] }) {
               const style = categoryStyle(entry.category);
               const hasTime = !!entry.startTime && !!entry.endTime;
               return (
-                <div key={entry.id} className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
+                <div key={entry.id} className="rounded-lg border border-slate-200 bg-card p-3 dark:border-slate-800">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-2">
                       <span className={cn("h-2 w-2 shrink-0 rounded-full", style.dot)} />
@@ -52,7 +52,7 @@ export function VerticalTimeline({ entries }: { entries: WorkEntry[] }) {
                   </div>
                   <p className="mt-1 truncate text-sm text-slate-600 dark:text-slate-400">{entry.description}</p>
                   <div className="mt-1 flex items-center justify-between">
-                    <span className="text-[11px] text-slate-400 dark:text-slate-500">{entry.category}</span>
+                    <span className="text-[11px] text-ink-muted">{entry.category}</span>
                     <span className="text-tabular text-sm font-semibold text-slate-700 dark:text-slate-200">
                       {formatDuration(entry.hours)}
                     </span>

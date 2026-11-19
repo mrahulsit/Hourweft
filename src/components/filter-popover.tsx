@@ -41,7 +41,7 @@ export function FilterPopover({ filters, onApply }: FilterPopoverProps) {
         <PopoverPrimitive.Content
           align="end"
           sideOffset={6}
-          className="z-50 w-72 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_10px_30px_-6px_rgb(0_0_0/0.15)] dark:border-slate-700 dark:bg-slate-900"
+          className="z-50 w-72 rounded-xl border border-border bg-card p-4 shadow-soft"
         >
           <div className="space-y-4">
             <div className="space-y-1.5">

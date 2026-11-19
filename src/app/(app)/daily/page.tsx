@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { Clock3, ListChecks, Hourglass, ChevronLeft, ChevronRight } from "lucide-react";
+import { Clock3, ListChecks, Hourglass } from "lucide-react";
+import { DateNavigator } from "@/components/ui/date-navigator";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { StatCard, StatSkeleton } from "@/components/ui/stat-card";
@@ -95,37 +96,24 @@ export default function DailyLogPage() {
             {formatLongDate(day)}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={() => setDay((d) => addDaysISO(d, -1))}
-            aria-label="Previous day"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <span className="min-w-[7.5rem] text-center text-sm font-semibold text-slate-700 dark:text-slate-200">
-            {formatLongDate(day)}
-          </span>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={() => setDay((d) => addDaysISO(d, 1))}
-            aria-label="Next day"
-            disabled={isToday}
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          {!isToday && (
-            <Button variant="outline" size="sm" onClick={() => setDay(todayISO())}>
-              Today
-            </Button>
-          )}
-        </div>
         <Button onClick={() => setAddOpen(true)} className="shrink-0">
           <Clock3 className="h-4 w-4" />
           Add Entry
         </Button>
+      </div>
+
+      <div className="mb-4 flex">
+        <DateNavigator
+          className="ml-auto"
+          label={formatLongDate(day)}
+          onPrev={() => setDay((d) => addDaysISO(d, -1))}
+          onNext={() => setDay((d) => addDaysISO(d, 1))}
+          onToday={() => setDay(todayISO())}
+          isToday={isToday}
+          disableNext={isToday}
+          ariaLabelPrev="Previous day"
+          ariaLabelNext="Next day"
+        />
       </div>
 
       {loading ? (
@@ -153,10 +141,10 @@ export default function DailyLogPage() {
           <h2 className="text-section-heading text-slate-900 dark:text-slate-100">
             Daily Timeline
           </h2>
-          {isStartOfWeek && <span className="text-xs text-slate-400">Start of week</span>}
+          {isStartOfWeek && <span className="text-xs text-ink-muted">Start of week</span>}
         </div>
         {entries.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-400 dark:text-slate-500">
+          <p className="py-6 text-center text-sm text-ink-muted">
             No entries for this day.
           </p>
         ) : (

@@ -1,40 +1,31 @@
-# WorkLog Frontend
+# Hourweft Frontend
 
-Next.js App Router frontend for **WorkLog** — a personal timesheet tracker.
-
-Stack: Next.js 16, TypeScript, Tailwind CSS v4, shadcn/ui-style components, React Hook Form + Zod, Sonner toasts.
+Next.js App Router and React frontend for Hourweft. Built with TypeScript, Tailwind CSS, Radix UI, React Hook Form, Zod, and Sonner.
 
 ## Setup
 
-```bash
-npm install
-cp .env.example .env.local   # set NEXT_PUBLIC_API_URL
-npm run dev                  # http://localhost:3000
-```
+From this folder, run `npm install`. Configure NEXT_PUBLIC_API_URL in .env.local using .env.example if needed; the default is http://localhost:5000. Run `npm run dev` and open http://localhost:3000.
 
-## Environment variables
-
-| Variable | Description | Default |
-| --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | URL of the WorkLog backend API | `http://localhost:5000` |
+The installed Next.js package requires Node.js >=20.9.0. Run the backend separately or use `npm run dev` from the repository root to start both applications.
 
 ## Pages
 
-| Route | Description |
+| Route | Purpose |
 | --- | --- |
-| `/login` | Sign in |
-| `/` | Dashboard (month stats, missing weekdays, today's entries) |
-| `/daily` | Daily log grouped by date |
-| `/timesheet` | Monthly timesheet with Excel/PDF export |
-| `/settings` | Preferences (employee name, default project, timezone, standard hours) |
+| /login | Login, registration, security-question password recovery |
+| / | Dashboard metrics, chart, and today's work |
+| /daily | Date navigation, entries, totals, daily target |
+| /timesheet | Day/week/month views, search, filters, report exports |
+| /import | Excel/PDF upload, editable preview, import results |
+| /settings | Employee name, project, timezone, daily hours, theme |
 
-## Scripts
+Shared UI includes profile/password dialogs, entry drawers, responsive navigation, theme controls, confirmations, and toast notifications. Existing browser storage keys are retained for session/preference compatibility after the Hourweft rename.
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start dev server |
-| `npm run build` | Production build |
-| `npm run start` | Start production server |
-| `npm run lint` | ESLint |
+## Commands
 
-Everything runs against the Express backend in `../Backend`. See the [root README](../README.md) for the full setup guide.
+- `npm run dev`: development server.
+- `npm run build`: production build.
+- `npm start`: production server.
+- `npm run lint`: ESLint.
+
+See [the implementation record](../docs/IMPLEMENTATION.md) for source-level specifications and limitations, and [resume highlights](../docs/RESUME.md) for project presentation.

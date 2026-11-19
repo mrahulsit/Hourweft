@@ -19,7 +19,13 @@ interface DayBucket {
   isToday: boolean;
 }
 
-export function WeeklyChart({ entries }: { entries: WorkEntry[] }) {
+export function WeeklyChart({
+  entries,
+  dailyTarget = 8,
+}: {
+  entries: WorkEntry[];
+  dailyTarget?: number;
+}) {
   const days = useMemo<DayBucket[]>(() => {
     const buckets: DayBucket[] = [];
     for (let i = 6; i >= 0; i--) {
@@ -42,6 +48,7 @@ export function WeeklyChart({ entries }: { entries: WorkEntry[] }) {
 
   const max = Math.max(...days.map((d) => d.hours), 1);
   const total = days.reduce((sum, d) => sum + d.hours, 0);
+  const hasOvertime = days.some((d) => d.hours > dailyTarget);
 
   return (
     <div>
@@ -51,34 +58,36 @@ export function WeeklyChart({ entries }: { entries: WorkEntry[] }) {
             <TrendingUp className="h-4 w-4 text-brand-600 dark:text-brand-400" />
           </div>
           <div>
-            <h3 className="text-section-heading text-slate-900 dark:text-slate-100">
+            <h3 className="text-section-heading text-ink">
               Weekly Activity
             </h3>
-            <p className="text-tabular text-meta text-slate-400 dark:text-slate-500">
+            <p className="text-tabular text-meta text-ink-muted">
               {formatDuration(total)} logged this week
             </p>
           </div>
         </div>
-        <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-          Target 40h
+        <span className="text-sm font-semibold text-ink">
+          Target {formatDuration(dailyTarget * 5)}
         </span>
       </div>
 
       <div className="flex h-36 items-end gap-2 sm:gap-3">
         {days.map((day) => {
           const pct = day.hours === 0 ? 0 : Math.max(10, (day.hours / max) * 100);
+          const isOver = day.hours > dailyTarget;
           return (
             <div
               key={day.date}
               className="group flex flex-1 flex-col items-center gap-2"
-              title={`${day.full}: ${formatDuration(day.hours)}`}
+              title={`${day.full}: ${formatDuration(day.hours)}${isOver ? " (overtime)" : ""}`}
             >
-              <div className="flex w-full flex-1 items-end rounded-t-md bg-slate-100 dark:bg-slate-800/60">
+              <div className="flex w-full flex-1 items-end rounded-md bg-divider">
                 <div
                   className={cn(
-                    "w-full rounded-t-md transition-all duration-500",
-                    day.isToday && "bg-brand-600 group-hover:brightness-110",
-                    !day.isToday && day.hours > 0 && "bg-brand-300 group-hover:bg-brand-400 dark:bg-brand-500/70"
+                    "w-full rounded-md transition-all duration-500",
+                    isOver && "bg-overtime group-hover:brightness-110",
+                    !isOver && day.isToday && "bg-brand-600 group-hover:brightness-110",
+                    !isOver && !day.isToday && day.hours > 0 && "bg-brand-300 group-hover:bg-brand-400 dark:bg-brand-500/70"
                   )}
                   style={{ height: `${pct}%` }}
                 />
@@ -86,7 +95,7 @@ export function WeeklyChart({ entries }: { entries: WorkEntry[] }) {
               <span
                 className={cn(
                   "text-[10px] font-semibold uppercase tracking-wide",
-                  day.isToday ? "text-brand-600 dark:text-brand-400" : "text-slate-400 dark:text-slate-500"
+                  day.isToday ? "text-brand-600 dark:text-brand-400" : "text-ink-muted"
                 )}
               >
                 {day.label}
@@ -95,6 +104,13 @@ export function WeeklyChart({ entries }: { entries: WorkEntry[] }) {
           );
         })}
       </div>
+
+      {hasOvertime && (
+        <div className="mt-4 flex items-center gap-1.5 text-meta text-ink-muted">
+          <span className="h-2 w-2 rounded-full bg-overtime" />
+          Over {formatDuration(dailyTarget)} a day (overtime)
+        </div>
+      )}
     </div>
   );
 }

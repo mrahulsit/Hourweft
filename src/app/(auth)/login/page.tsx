@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Logo } from "@/components/logo";
+import { LightLines } from "@/components/ui/light-lines";
 import { cn } from "@/lib/utils";
 import { api, setToken } from "@/lib/api";
 import { compressImage } from "@/lib/image";
@@ -125,20 +126,26 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl shadow-indigo-950/40 ring-1 ring-white/10 lg:grid-cols-2">
-        {/* Brand panel */}
-          <div className="relative flex-col justify-between overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-cyan-600 p-10 lg:flex">
-            <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
-            <div className="pointer-events-none absolute -bottom-20 -left-10 h-64 w-64 rounded-full bg-cyan-400/20 blur-2xl" />
+    <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
+      <LightLines
+        className="fixed"
+        gradientFrom="#1e3a8a"
+        gradientTo="#2563eb"
+        linesOpacity={0.08}
+        lightsOpacity={0.7}
+        speedMultiplier={0.6}
+      />
+      <div className="relative grid w-full max-w-4xl overflow-hidden rounded-3xl shadow-soft-lg ring-1 ring-white/20 lg:grid-cols-2">
+        {/* Brand panel: glass over the animated lines */}
+          <div className="relative hidden flex-col justify-between overflow-hidden border-r border-white/15 bg-white/10 p-10 backdrop-blur-md lg:flex">
 
             <div className="relative flex items-center gap-3">
               <Logo size={52} white className="rounded-2xl" />
-              <span className="text-2xl font-bold tracking-tight text-white">WorkLog</span>
+              <span className="font-heading text-2xl font-bold tracking-tight text-white">Hourweft</span>
             </div>
 
             <div className="relative space-y-5">
-              <h1 className="text-3xl font-bold leading-tight text-white">
+              <h1 className="font-heading text-3xl font-bold leading-tight text-white">
                 Track your work,
                 <br />
                 effortlessly.
@@ -162,10 +169,11 @@ export default function AuthPage() {
           </div>
 
         {/* Form panel */}
-        <div className="flex flex-col justify-center p-8 sm:p-12">
-          <div className="mb-8 flex flex-col items-center gap-3 text-center lg:hidden">
-            <Logo size={72} white className="rounded-3xl" />
-            <h1 className="text-3xl font-bold text-white">WorkLog</h1>
+        <div className="flex flex-col justify-center bg-white p-6 sm:p-12">
+          <div className="mb-8 flex flex-col items-center gap-2 text-center lg:hidden">
+            <Logo size={56} className="rounded-2xl" />
+            <h1 className="font-heading text-2xl font-bold tracking-tight text-slate-900">Hourweft</h1>
+            <p className="text-sm text-slate-500">Track your work, effortlessly.</p>
           </div>
 
           <div className="mb-8 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
@@ -223,7 +231,7 @@ export default function AuthPage() {
             <ForgotPasswordForm onDone={() => setMode("signin")} />
           )}
 
-          <p className="mt-6 text-center text-xs text-slate-400">
+          <p className="mt-6 text-center text-xs text-slate-500">
             Your timesheets stay organised and accessible across your workspace.
           </p>
         </div>
@@ -274,7 +282,7 @@ function SignInForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-900">
           Welcome back
         </h2>
         <p className="mt-1 text-sm text-slate-500">
@@ -324,7 +332,7 @@ function SignInForm({
       <button
         type="button"
         onClick={onForgot}
-        className="block text-sm font-medium text-indigo-600 transition-colors hover:text-indigo-700"
+        className="block text-sm font-medium text-brand-600 transition-colors hover:text-brand-700"
       >
         Forgot password?
       </button>
@@ -366,7 +374,7 @@ function RegisterForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-900">
           Create your account
         </h2>
         <p className="mt-1 text-sm text-slate-500">
@@ -400,7 +408,7 @@ function RegisterForm({
               </Button>
             )}
           </div>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             PNG or JPG · optional
           </p>
           <input
@@ -486,7 +494,7 @@ function RegisterForm({
         )}
       </Field>
 
-      <Field label="Security answer" hint={<p className="text-xs text-slate-400">You will use this to reset your password if you ever forget it.</p>}>
+      <Field label="Security answer" hint={<p className="text-xs text-slate-500">You will use this to reset your password if you ever forget it.</p>}>
         <Input
           type="text"
           autoComplete="off"
@@ -600,7 +608,7 @@ function ForgotPasswordForm({ onDone }: { onDone: () => void }) {
       noValidate
     >
       <div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-slate-900">
           {heading}
         </h2>
         <p className="mt-1 text-sm text-slate-500">{sub}</p>
@@ -622,9 +630,9 @@ function ForgotPasswordForm({ onDone }: { onDone: () => void }) {
                   className={cn(
                     "flex h-5 w-5 items-center justify-center rounded-full text-[11px]",
                     currentIdx === i
-                      ? "bg-indigo-600 text-white"
+                      ? "bg-brand-600 text-white"
                       : currentIdx > i
-                        ? "bg-indigo-100 text-indigo-600"
+                        ? "bg-brand-100 text-brand-700"
                         : "bg-slate-100"
                   )}
                 >

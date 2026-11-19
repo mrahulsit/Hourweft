@@ -19,7 +19,7 @@ export function SegmentedControl<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900",
+        "inline-flex rounded-xl border border-slate-200 bg-card p-0.5 shadow-sm dark:border-slate-700",
         className
       )}
     >
@@ -32,7 +32,7 @@ export function SegmentedControl<T extends string>({
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "rounded-md px-3.5 py-1.5 text-sm font-semibold transition-colors",
+              "h-7 rounded-lg px-3.5 text-sm font-semibold transition-colors",
               active
                 ? "bg-brand-600 text-white shadow-sm"
                 : "text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"

@@ -18,7 +18,7 @@ export function BottomNav() {
   const { openAdd } = useAddEntry();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
+    <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-page/70 backdrop-blur-md md:hidden">
       <div className="mx-auto flex max-w-lg items-stretch">
         {NAV_ITEMS.slice(0, 2).map((item) => (
           <BottomNavItem key={item.href} item={item} active={pathname === item.href} />

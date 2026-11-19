@@ -12,15 +12,11 @@ export function Logo({
 }) {
   return (
     <Image
-      src="/worklog-logo.png"
-      alt="WorkLog"
+      src={white ? "/hourweft-logo-white.png" : "/master-hourweft-logo.png"}
+      alt="Hourweft"
       width={size}
       height={size}
-      className={cn(
-        "shrink-0 object-contain",
-        white && "brightness-0 invert",
-        className
-      )}
+      className={cn("shrink-0 object-contain", className)}
       priority
     />
   );
