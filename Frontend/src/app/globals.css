@@ -1,0 +1,252 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: #ffffff;
+  --color-foreground: #0f172a;
+  --font-mono: var(--font-geist-mono);
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
+
+  /* Subtle blue-gray neutral scale, replacing the default Tailwind
+     slate palette so existing text/border/bg slate utility classes
+     read with a calmer blue tint and stronger light-mode contrast. */
+  --color-slate-50: #f7f9fc;
+  --color-slate-100: #eef1f7;
+  --color-slate-200: #d6dceb;
+  --color-slate-300: #b3bcd2;
+  --color-slate-400: #8993ab;
+  --color-slate-500: #5b6b8c;
+  --color-slate-600: #44546f;
+  --color-slate-700: #2f3b52;
+  --color-slate-800: #1f2740;
+  --color-slate-900: #11151f;
+
+  /* Semantic surfaces and text tokens (light defaults) */
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-raised: var(--raised);
+  --color-border: var(--border);
+  --color-divider: var(--divider);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-scrollbar-thumb: var(--scrollbar-thumb);
+  --color-overtime: var(--overtime);
+  --shadow-soft: 0 1px 2px rgba(17, 21, 31, 0.04), 0 4px 12px rgba(17, 21, 31, 0.06);
+  --shadow-soft-lg: 0 4px 16px rgba(17, 21, 31, 0.06), 0 12px 32px rgba(17, 21, 31, 0.08);
+  /* Vengeance UI floating surfaces (menus, dialogs, palette) */
+  --shadow-float: 0 10px 40px -14px rgba(17, 21, 31, 0.28);
+}
+
+:root {
+  --page: #f7f9fc;
+  --card: #ffffff;
+  --raised: #ffffff;
+  --border: #d6dceb;
+  --divider: #eef1f7;
+  --ink: #11151f;
+  --ink-secondary: #44546f;
+  --ink-muted: #5b6b8c;
+  --scrollbar-thumb: #b3bcd2;
+  --overtime: #4f46e5;
+}
+
+.dark {
+  --page: #0b1220;
+  --card: #121a2b;
+  --raised: #1a2338;
+  --border: #263049;
+  --divider: #1a2338;
+  --ink: #e2e8f0;
+  --ink-secondary: #a3adc2;
+  --ink-muted: #8993ab;
+  --scrollbar-thumb: #263049;
+  --overtime: #818cf8;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ---- Typography hierarchy ---- */
+
+@utility font-heading {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+/* Page title: 30-32px / 650-700 / -0.025em */
+@utility text-page-title {
+  @apply font-heading;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* Section heading: 18-20px / 600-650 / -0.015em */
+@utility text-section-heading {
+  @apply font-heading;
+  font-size: 18px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* Card metric: 28-34px / 650-700 / -0.025em */
+@utility text-card-metric {
+  @apply font-heading;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card label: 12-13px / 550-600 / 0.01em */
+@utility text-card-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Metadata / timestamps: 12-13px / 400-500 */
+@utility text-meta {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Numeric data alignment */
+@utility text-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.dark body {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+
+::selection {
+  background-color: #bfdbfe;
+}
+
+/* Subtle scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+.dark * {
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.25s ease-out both;
+}
+
+.animate-rise {
+  animation: rise 0.3s ease-out both;
+}
+
+@keyframes slide-in-right {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes slide-out-right {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes slide-in-bottom {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes slide-out-bottom {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.22s ease-out both;
+}
+.animate-slide-out-right {
+  animation: slide-out-right 0.2s ease-in both;
+}
+.animate-slide-in-bottom {
+  animation: slide-in-bottom 0.25s ease-out both;
+}
+.animate-slide-out-bottom {
+  animation: slide-out-bottom 0.2s ease-in both;
+}
+/* Vengeance UI: GlowBorderCard rotating conic border */
+@property --glow-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes glow-angle-rotate {
+  to {
+    --glow-angle: 1turn;
+  }
+}
+
+.glow-conic {
+  border-image: conic-gradient(from var(--glow-angle),
+      var(--glow-color-1), var(--glow-color-2), var(--glow-color-3), var(--glow-color-4),
+      var(--glow-color-5), var(--glow-color-6), var(--glow-color-7), var(--glow-color-8),
+      var(--glow-color-9), var(--glow-color-10), var(--glow-color-1)) 1;
+  animation: glow-angle-rotate var(--glow-animation-duration, 4s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
