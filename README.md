@@ -79,6 +79,7 @@ Open http://localhost:3000 and register an account. The API runs at http://local
 | npm --prefix Frontend run lint | Frontend lint |
 | npm --prefix Backend run build | Generate client and compile backend |
 | npm --prefix Backend start | Start compiled backend |
+| npm --prefix Backend test | Backend unit tests (date helpers, timesheet import parsing) |
 
 ## Data and behavior
 

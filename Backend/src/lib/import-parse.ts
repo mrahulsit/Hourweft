@@ -23,6 +23,26 @@ function toIsoDate(day: number, month: number, year: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
+/**
+ * Unwrap an ExcelJS cell value to the plain value it displays. Formula cells
+ * come back as { formula, result }, rich text as { richText: [...] } and
+ * hyperlinks as { text, hyperlink }; reading those directly loses the value.
+ */
+export function plainCellValue(value: ExcelJS.CellValue): string | number | boolean | Date | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date || typeof value !== 'object') return value;
+  if ('result' in value) {
+    const result = value.result;
+    if (result === undefined || result === null || (typeof result === 'object' && !(result instanceof Date))) {
+      return null;
+    }
+    return result;
+  }
+  if ('richText' in value) return value.richText.map((part) => part.text).join('');
+  if ('text' in value) return plainCellValue(value.text as ExcelJS.CellValue);
+  return null;
+}
+
 export async function parseExcelTimesheet(buffer: Buffer): Promise<ParseResult> {
   const wb = new ExcelJS.Workbook();
   await wb.xlsx.load(buffer as unknown as ArrayBuffer);
@@ -37,8 +57,8 @@ export async function parseExcelTimesheet(buffer: Buffer): Promise<ParseResult> 
 
   let headerRowNumber: number | null = null;
   ws.eachRow((row, rowNumber) => {
-    const firstCell = String(row.getCell(1).value ?? '').trim().toLowerCase();
-    const secondCell = String(row.getCell(2).value ?? '').trim();
+    const firstCell = String(plainCellValue(row.getCell(1).value) ?? '').trim().toLowerCase();
+    const secondCell = String(plainCellValue(row.getCell(2).value) ?? '').trim();
     if (firstCell === 'project') {
       detectedProject = secondCell || detectedProject;
     }
@@ -53,9 +73,9 @@ export async function parseExcelTimesheet(buffer: Buffer): Promise<ParseResult> 
 
   for (let i = headerRowNumber + 1; i <= ws.rowCount; i++) {
     const row = ws.getRow(i);
-    const dateCell = row.getCell(1).value;
-    const descCell = row.getCell(3).value;
-    const hoursCell = row.getCell(4).value;
+    const dateCell = plainCellValue(row.getCell(1).value);
+    const descCell = plainCellValue(row.getCell(3).value);
+    const hoursCell = plainCellValue(row.getCell(4).value);
 
     if (!dateCell) continue;
 
